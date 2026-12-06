@@ -1,0 +1,10 @@
+{
+  "name": "zero-g",
+  "version": "1.1.0",
+  "description": "Zero gravity for coding agents: next move first, no dead weight, features run as missions.",
+  "author": { "name": "astronaute-cloud" },
+  "homepage": "https://github.com/astronaute-cloud/zero-g",
+  "repository": "https://github.com/astronaute-cloud/zero-g",
+  "license": "MIT",
+  "keywords": ["focus", "adhd", "tokens", "concise", "spec-driven", "claude-code", "skill"]
+}

@@ -1,0 +1,13 @@
+# Launch notes, not part of the project
+LAUNCH.md
+
+# Benchmark output
+bench/results/
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

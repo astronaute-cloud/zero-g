@@ -1,0 +1,11 @@
+{
+  "name": "zero-g",
+  "owner": { "name": "astronaute-cloud" },
+  "plugins": [
+    {
+      "name": "zero-g",
+      "source": "./",
+      "description": "Zero gravity for coding agents: next move first, no dead weight, features run as missions."
+    }
+  ]
+}

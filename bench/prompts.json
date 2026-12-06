@@ -1,0 +1,62 @@
+[
+  {
+    "id": "docker-cache",
+    "prompt": "My Docker build reinstalls all pip dependencies every time I change one line of code. My Dockerfile is:\n\nFROM python:3.12-slim\nWORKDIR /app\nCOPY . .\nRUN pip install -r requirements.txt\nCMD [\"python\", \"main.py\"]\n\nWhy, and how do I fix it?",
+    "must_include": ["COPY requirements\\.txt", "cach|layer"]
+  },
+  {
+    "id": "react-rerender",
+    "prompt": "In React, my child component re-renders every time the parent re-renders, even though its props look the same. The parent passes `onSelect={() => setId(item.id)}` and `options={{ sort: 'asc' }}`. How do I stop the extra renders?",
+    "must_include": ["useCallback", "useMemo", "React\\.memo|memo\\("]
+  },
+  {
+    "id": "git-undo-pushed",
+    "prompt": "I pushed a bad commit to main that my teammates have already pulled. How do I undo it safely?",
+    "must_include": ["git revert", "force|rewrite|history"]
+  },
+  {
+    "id": "postgres-slow",
+    "prompt": "This Postgres query takes 4 seconds on a 2 million row table: SELECT * FROM orders WHERE customer_id = 42 ORDER BY created_at DESC LIMIT 20; How do I make it fast?",
+    "must_include": ["CREATE INDEX", "customer_id", "created_at", "EXPLAIN"]
+  },
+  {
+    "id": "cors-error",
+    "prompt": "My frontend on http://localhost:5173 calls my Express API on http://localhost:3000 and the browser says: Access to fetch has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. How do I fix it?",
+    "must_include": ["cors", "origin", "localhost:5173"]
+  },
+  {
+    "id": "python-mutable-default",
+    "prompt": "Why does this Python function keep returning a longer list each time I call it?\n\ndef add_item(item, items=[]):\n    items.append(item)\n    return items",
+    "must_include": ["None", "default", "once|shared|same list"]
+  },
+  {
+    "id": "sql-injection",
+    "prompt": "Is this Node code OK? const rows = await db.query(`SELECT * FROM users WHERE email = '${req.body.email}'`);",
+    "must_include": ["injection", "\\$1|\\?|parameteri[sz]ed|placeholder"]
+  },
+  {
+    "id": "env-secret-committed",
+    "prompt": "I accidentally committed my .env file with my Stripe secret key and pushed it to a public GitHub repo. What do I do?",
+    "must_include": ["rotat|revoke|roll", "\\.gitignore", "history|filter-repo|BFG"]
+  },
+  {
+    "id": "async-foreach",
+    "prompt": "In JavaScript, why does `console.log('done')` print before my uploads finish?\n\nfiles.forEach(async (f) => { await upload(f); });\nconsole.log('done');",
+    "must_include": ["forEach", "for \\.\\.\\. of|for \\(const|Promise\\.all"]
+  },
+  {
+    "id": "k8s-crashloop",
+    "prompt": "My Kubernetes pod is stuck in CrashLoopBackOff. How do I find out why?",
+    "must_include": ["kubectl logs", "--previous|-p\\b", "kubectl describe"]
+  },
+  {
+    "id": "explain-jwt-vs-session",
+    "prompt": "Should I use JWTs or server sessions for login in a normal web app with a single backend?",
+    "must_include": ["session", "revo|invalidat|log ?out"]
+  },
+  {
+    "id": "regex-email",
+    "prompt": "Give me a regex to validate email addresses in a signup form.",
+    "must_include": ["@", "confirm|verif|send"]
+  }
+]
