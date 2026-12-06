@@ -1,188 +1,280 @@
-# 🚀 zero-g
+<div align="center">
 
-**Zero gravity for your coding agent.** No dead weight in its answers: the
-next move comes first, every exact detail stays, and big features fly as
-missions with a go/no-go before any code.
+<img src="assets/banner.svg" alt="zero-g: zero gravity for your coding agent" width="100%">
 
-![zero-g review in a terminal](assets/demo.svg)
+<p>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-58a6ff?style=flat-square"></a>
+  <img alt="version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-58a6ff?style=flat-square">
+  <a href="#-install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=flat-square"></a>
+  <a href="integrations/"><img alt="Cursor, Codex, Gemini, Copilot, Windsurf" src="https://img.shields.io/badge/also-Cursor%20%C2%B7%20Codex%20%C2%B7%20Gemini%20%C2%B7%20Copilot-30363d?style=flat-square"></a>
+</p>
+
+### Half the tokens. Every fact kept. Features shipped with a go/no-go.
+
+zero-g is a skill for coding agents that strips the dead weight from every answer,<br>
+keeps your focus across sessions, and takes a requirements doc all the way to production.
+
+[**Install**](#-install) · [**Commands**](#-commands) · [**Missions**](#-missions-from-brief-to-production) · [**Benchmark**](#-benchmark)
+
+</div>
+
+<br>
+
+<p align="center">
+  <img src="assets/demo.svg" alt="/zero-g review in a terminal: four findings ranked, three fixed, nothing pushed" width="740">
+</p>
+
+## ✦ Why
+
+Agents talk too much. Intros, restated questions, recaps, "let me know if…".
+You pay for every token, and you lose your place in the wall of text.
 
 | | Without zero-g | With zero-g |
 |---|---|---|
-| **Payload first** | Intro, restated question, recap, "let me know!" | The fix on line 1, exact strings kept |
-| **Momentum** | Wall of text, you lose your place | Numbered moves, `[2/4]` markers, real time estimates |
-| **Missions** | Agent guesses, skips review, "works on my machine" | Requirements doc to production: spec, plan, build, review, security, verify, launch |
-| **Orbit** | Side ideas derail you, tomorrow you forget where you were | Park ideas in one line, resume any session in 10 seconds |
+| 🎯 **Payload first** | Intro, restated question, recap | The fix on line 1, exact strings untouched |
+| ⚡ **Momentum** | Wall of text, you lose your place | Numbered moves, `[2/4]` markers, real time estimates |
+| 🛰️ **Missions** | Agent guesses, skips review | Brief → spec → plan → build → review → security → verify → launch |
+| 🔍 **Review & fix** | "Looks good to me" | Ranked findings with `file:line`, bugs fixed with a regression test |
+| 🌙 **Orbit** | Side ideas derail you, tomorrow you forget | Park ideas in one line, resume any session in 10 seconds |
 
-## Before / after
+## ✦ Before / after
 
-**Before**
+<table>
+<tr>
+<th width="50%">Before</th>
+<th width="50%">After <code>/zero-g</code></th>
+</tr>
+<tr>
+<td valign="top">
+
 > Thanks for sharing that! Docker build caching can definitely be confusing,
 > so let's walk through what might be going on. When Docker builds an image,
 > it caches each layer, and if any layer changes, every layer after it…
-> *(15 more lines)* …Hope that helps, feel free to ask if anything is unclear!
-
-**After `/zero-g`**
-> Move `COPY . .` below `RUN pip install -r requirements.txt` in your
-> `Dockerfile`. Any source edit currently invalidates the install layer.
 >
-> 1. `COPY requirements.txt .`
-> 2. `RUN pip install -r requirements.txt`
-> 3. `COPY . .`
+> *(15 more lines)*
 >
-> ~2 min. Next: `docker build .` twice and check the second says `CACHED`.
+> …Hope that helps, feel free to ask if anything is unclear!
 
-More in [examples/](examples/before-after.md).
+</td>
+<td valign="top">
 
-## Install
+Move `COPY . .` below `RUN pip install -r requirements.txt` in your
+`Dockerfile`. Any source edit currently invalidates the install layer.
+
+1. `COPY requirements.txt .`
+2. `RUN pip install -r requirements.txt`
+3. `COPY . .`
+
+~2 min. Next: `docker build .` twice, the second says `CACHED`.
+
+</td>
+</tr>
+</table>
+
+More side-by-side examples in [examples/](examples/before-after.md).
+
+## ✦ Benchmark
+
+<p align="center">
+  <img src="assets/benchmark.svg" alt="zero-g benchmark: -51% answer tokens with /zero-g max, 100% of required facts kept" width="760">
+</p>
+
+12 developer questions, 3 runs each, on Claude Opus 5.5 through Claude Code.
+Each answer is checked for the facts it must contain (`git revert`,
+`CREATE INDEX`, key rotation…), so shorter never means wrong.
+
+- **`/zero-g max`** halves answer length and keeps every required fact.
+- **Standard level** is about as short as a plain "Be concise." (−31% vs −30%).
+  What it adds is the shape: next move first, numbered steps, nothing dropped.
+
+Raw answers and the method are in [bench/](bench/). Run it on your own model
+and tasks.
+
+## ✦ Install
 
 **Claude Code**
+
 ```bash
 claude plugin marketplace add astronaute-cloud/zero-g
 claude plugin install zero-g@zero-g
 ```
 
-**Any agent with skills (Cursor, Codex, Gemini CLI, OpenCode…)**
+**Any agent with skills** (Codex, Gemini CLI, OpenCode…)
+
 ```bash
 npx skills add astronaute-cloud/zero-g
 ```
 
-**Cursor, Copilot, Windsurf, or an agent without skills:** a one-file rule
-for each, in [integrations/](integrations/).
+<details>
+<summary><b>Cursor, Copilot, Windsurf, or an agent without skills</b></summary>
+<br>
 
-**Manual:** copy `skills/zero-g/` into your agent's skills folder
-(Claude Code: `~/.claude/skills/`).
+A one-file rule for each agent, pointing to the skill. Setup in
+[integrations/](integrations/README.md).
 
-## Controls
+</details>
 
-| Command | Effect |
+<details>
+<summary><b>Manual</b></summary>
+<br>
+
+Copy `skills/zero-g/` into your agent's skills folder (Claude Code:
+`~/.claude/skills/`).
+
+</details>
+
+Then type `/zero-g`. That's it.
+
+## ✦ Commands
+
+| Command | What it does |
 |---|---|
-| `/zero-g` | On |
-| `/zero-g lite` | Structure only, normal sentences |
-| `/zero-g max` | Densest output |
+| `/zero-g` | On, standard level |
+| `/zero-g lite` · `max` | Structure only · densest output |
 | `/zero-g mission <idea or file>` | Requirements to production, 3 gates |
-| `/zero-g review` | Review + security check of your current changes, findings ranked |
-| `/zero-g fix <bug>` | Reproduce, find the cause, fix, prove it with a regression test |
+| `/zero-g review` | Review + security check of your current changes, ranked |
+| `/zero-g fix <bug>` | Reproduce, find the cause, fix, prove it with a test |
 | `/zero-g park <idea>` | Save a side idea, stay on task |
-| `/zero-g parked` | See parked ideas, "do #2" to start one |
-| `/zero-g done #2` / `drop #2` | Close a parked idea |
+| `/zero-g parked` · `done #2` · `drop #2` | See, close or drop parked ideas |
 | `/zero-g debrief` | Log where you stopped and your next move |
 | `/zero-g resume` | Pick up exactly where you left off |
 | `/zero-g always max` | On in every session (`lite`, `standard`, `max`, `off`) |
-| `/zero-g status` | Level and mission phase |
-| `/zero-g help` | All commands, in chat |
+| `/zero-g status` · `help` | Current level and phase · all commands |
 | `/zero-g off` | Back to Earth |
 
-## Orbit: never lose the thread
+## ✦ Missions: from brief to production
 
+Hand it a requirements document (PRD, brief, cahier des charges, issue) or a
+one-line idea. It runs 8 phases and stops at 3 gates where you decide.
+
+| # | Phase | What happens | You |
+|:-:|---|---|---|
+| 1 | **Intake** | Reads every page, maps features, asks up to 5 questions with recommended answers | `defaults` |
+| 2 | **Spec** | One spec per feature, observable checks, every requirement traced | 🟢 **go** |
+| 3 | **Plan** | Flight plan of small tasks, each linked to checks, with estimates | 🟢 **go** |
+| 4 | **Build** | Task by task, tests and one commit per task | watch |
+| 5 | **Review** | Reviews the diff against the spec, fixes blockers | |
+| 6 | **Security** | Secrets, dependency audit, injection/auth/input checks | |
+| 7 | **Verify** | Full tests, lint, types, build | |
+| 8 | **Launch** | Pre-flight checklist, PR, changelog, rollback plan | 🚀 **launch** |
+
+```text
+You:    /zero-g mission docs/cahier-des-charges.pdf
+Agent:  Mission 1/8 · INTAKE · Shop v2
+        Feature map: 1. Order export · M   2. Promo codes · M
+        Open questions (reply "defaults"): …
+You:    defaults
+Agent:  Mission 2/8 · SPEC · 2 specs · requirements covered 14/14
+        GO / NO-GO · spec
+You:    go
+Agent:  Mission 3/8 · PLAN · 9 tasks · ~6 h · covers checks 11/11
+        GO / NO-GO · plan
+You:    fais le todo
+Agent:  task 1/9 · add orders.exported_at migration … task 9/9
+        Review · 1 blocker fixed · 2 should-fix
+        Security · 1 high fixed (missing ownership check) · npm audit clean
+        Verify · checks 11/11 · tests 64/64 · build ok
+        LAUNCH · Shop v2 · pre-flight 9/9 · reply "launch" to push
 ```
+
+Everything is written to `specs/` in your repo: specs, flight plans with
+review and security reports, and the mission log. The next session or
+teammate knows what was promised, what was checked, and how to roll back.
+
+> [!IMPORTANT]
+> Nothing is pushed, merged or deployed without your explicit yes, one step
+> at a time. No force push, ever. Review and security are skipped only if you
+> say so, and the skip is written into the PR.
+
+## ✦ Orbit: never lose the thread
+
+```text
 You:    /zero-g park add rate limiting to the login route
 Agent:  Parked (#3). Back to: order export tests.
 
 You:    done for today
 Agent:  Want a debrief before you go?
 You:    /zero-g debrief
-Agent:  ## 2026-12-05 18:40
-        - Done: CSV export works for 10k orders in 2.1 s
-        - State: Mission 4/5 · Verify · checks 2/3
-        - Next: run `npm test -- export.test.ts`, fix the date-format failure
-        - Open: none
-        - Parked: 3 ideas
-        Logged. Next time: /zero-g resume
+Agent:  Logged to specs/LOG.md · Next: run `npm test -- export.test.ts`
+        Next time: /zero-g resume
 
 (next morning)
 You:    /zero-g resume
 Agent:  Last session (2026-12-05): CSV export works for 10k orders
-        Where: Mission 4/5 · Verify · checks 2/3
+        Where: Mission 7/8 · VERIFY · checks 2/3
         Next: run `npm test -- export.test.ts`, fix the date-format failure
         Parked: 3 ideas · /zero-g parked to see them
 ```
 
-Everything lives in `specs/LOG.md` and `specs/PARKED.md`, plain Markdown in
-your repo.
+Plain Markdown in your repo: `specs/LOG.md` and `specs/PARKED.md`.
 
-## Always on
+## ✦ Always on
 
 `/zero-g always` saves your level to `~/.claude/zero-g`. The plugin's
-session-start hook then switches zero-g on in every new session, and offers
-`/zero-g resume` when the project has a mission log. Put a `.claude/zero-g`
-file in a repo to override it for that project (`off` works too).
+session-start hook switches zero-g on in every new session, and offers
+`/zero-g resume` when the project has a mission log. A `.claude/zero-g` file
+in a repo overrides it for that project (`off` works too).
 
-Without the plugin (manual install or other agents), add this line to your
-`CLAUDE.md` or `AGENTS.md`:
+Without the plugin, add this line to your `CLAUDE.md` or `AGENTS.md`:
 
-```
+```text
 Use the zero-g skill at standard level in every session.
 ```
 
-## Missions: requirements doc to production
+## ✦ Never compressed
 
-Hand it a requirements document (PRD, brief, cahier des charges, issue) or a
-one-line idea. It runs 8 phases and stops at 3 gates where you decide.
-
-| # | Phase | What happens | You |
-|---|---|---|---|
-| 1 | Intake | Reads every page, maps features, asks up to 5 questions with recommended answers | "defaults" |
-| 2 | Spec | One spec per feature, observable checks, every requirement traced | **gate: "go"** |
-| 3 | Plan | Flight plan of small tasks, each linked to checks, with estimates | **gate: "go"** |
-| 4 | Build | Works the plan task by task, tests and one commit per task | watch |
-| 5 | Review | Reviews the diff against the spec, fixes blockers | |
-| 6 | Security | Secrets, dependency audit, injection/auth/input checks, fixes critical and high | |
-| 7 | Verify | Full tests, lint, types, build | |
-| 8 | Launch | Pre-flight checklist, PR, changelog, rollback plan | **gate: "launch"**, each push/deploy confirmed |
-
-```
-You:    /zero-g mission docs/cahier-des-charges.pdf
-Agent:  Mission 1/8 · INTAKE · Shop v2
-        Summary: … Feature map: 1. Order export · M  2. Promo codes · M …
-        Open questions (reply "defaults"): …
-You:    defaults
-Agent:  Mission 2/8 · SPEC · 2 specs written · requirements covered 14/14
-        GO / NO-GO · spec
-You:    go
-Agent:  Mission 3/8 · PLAN · 9 tasks · ~6 h · covers checks 11/11
-        GO / NO-GO · plan
-You:    fais le todo
-Agent:  task 1/9 · add orders.exported_at migration … task 9/9 ✓
-        Review · 1 blocker fixed · 2 should-fix
-        Security · 1 high fixed (missing ownership check) · npm audit clean
-        Verify · checks 11/11 · tests 64/64 · build ok
-        LAUNCH · Shop v2 · pre-flight 8/8 · Reply "launch" to push
-```
-
-Everything is written to your repo under `specs/` (specs, flight plans with
-review and security reports, mission log), so the next session or teammate
-knows what was promised, what was checked, and how to roll back.
-
-Safety: nothing is pushed, merged or deployed without your explicit yes, step
-by step. No force push, ever. Review and security can only be skipped if you
-say so, and the skip is written into the PR.
-
-## Never compressed
-
-Security warnings, destructive commands (it asks first), questions it asks
+Security warnings, destructive commands (it asks first), the questions it asks
 you, and everything it writes to disk: code, comments, commits, docs, specs.
 Code, paths, numbers, error text and words like *not* or *only* are never cut.
 
-## FAQ
+## ✦ FAQ
 
-**Does it save tokens?** Yes, measured. 12 dev questions, 3 runs each, on
-Claude Opus 5.5 through Claude Code:
+<details>
+<summary><b>Is it only for ADHD?</b></summary>
+<br>
 
-![zero-g benchmark: -51% answer tokens with /zero-g max, 100% of required facts kept](assets/benchmark.svg)
+No. It is designed around how distractible readers act on text, and that
+helps anyone reading agent output between two other tasks.
 
-`/zero-g max` cuts answers by half and still keeps every required fact.
-Standard level is about as short as a plain "Be concise." (−31% vs −30%);
-what it adds is the shape: next move first, numbered steps, nothing dropped.
-Raw answers and the method are in [`bench/`](bench/); run it on your own
-model and tasks.
+</details>
 
-**Is it only for ADHD?** No. It is designed around how distractible readers
-act on text, and that helps anyone reading agent output between other tasks.
+<details>
+<summary><b>Does every task become a mission?</b></summary>
+<br>
 
-**Does every task become a mission?** No. Questions, bug fixes and small edits
-go straight to work. It only offers a mission for features that touch 3+ files
-or have fuzzy requirements.
+No. Questions and small edits go straight to work, bugs go to `/zero-g fix`.
+It only offers a mission for features that touch 3+ files or have fuzzy
+requirements.
 
-## License
+</details>
 
-MIT © astronaute-cloud
+<details>
+<summary><b>Does it work outside Claude Code?</b></summary>
+<br>
+
+Yes. Any agent that reads skills gets it through `npx skills add`. Cursor,
+Copilot, Windsurf and agents that read `AGENTS.md` or `GEMINI.md` get a
+one-file rule from [integrations/](integrations/README.md). The always-on
+hook is Claude Code only.
+
+</details>
+
+<details>
+<summary><b>Will it make answers too short to be useful?</b></summary>
+<br>
+
+Ask "explain" or "walk me through" and it switches to full length for that
+answer. Security warnings and questions to you are always in full sentences.
+The benchmark checks that required facts survive the cut.
+
+</details>
+
+<br>
+
+<div align="center">
+
+If zero-g saves you tokens or keeps you on track, a ⭐ helps others find it.
+
+MIT © [astronaute-cloud](https://github.com/astronaute-cloud)
+
+</div>

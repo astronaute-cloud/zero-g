@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="zero-g: zero gravity for your coding agent">
+  <defs>
+    <radialGradient id="glow" cx="78%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#1f3b73"/>
+      <stop offset="0.55" stop-color="#0f1a33"/>
+      <stop offset="1" stop-color="#070b14"/>
+    </radialGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#9ecbff"/>
+    </linearGradient>
+    <linearGradient id="planet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#79c0ff"/>
+      <stop offset="1" stop-color="#1f6feb"/>
+    </linearGradient>
+    <style>
+      .t { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .tw { animation: tw 3.2s ease-in-out infinite; }
+      .tw2 { animation: tw 4.1s ease-in-out infinite 1.3s; }
+      @keyframes tw { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
+      @media (prefers-reduced-motion: reduce) { .tw, .tw2 { animation: none } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="360" rx="18" fill="url(#glow)"/>
+
+  <!-- stars -->
+  <g fill="#ffffff">
+    <circle cx="70" cy="48" r="1.4" class="tw"/><circle cx="180" cy="300" r="1.2" class="tw2"/>
+    <circle cx="420" cy="36" r="1.1" class="tw2"/><circle cx="560" cy="320" r="1.4" class="tw"/>
+    <circle cx="640" cy="70" r="1" class="tw"/><circle cx="760" cy="300" r="1.2" class="tw2"/>
+    <circle cx="1120" cy="60" r="1.5" class="tw"/><circle cx="1160" cy="290" r="1.1" class="tw2"/>
+    <circle cx="1040" cy="330" r="1" class="tw"/><circle cx="300" cy="90" r="0.9" class="tw"/>
+    <circle cx="820" cy="40" r="1.3" class="tw2"/><circle cx="1180" cy="170" r="0.9" class="tw"/>
+  </g>
+
+  <!-- planet + orbit -->
+  <ellipse cx="930" cy="180" rx="170" ry="54" fill="none" stroke="#9ecbff" stroke-opacity=".35" stroke-width="1.5" transform="rotate(-14 930 180)"/>
+  <circle cx="930" cy="180" r="74" fill="url(#planet)"/>
+  <circle cx="905" cy="155" r="74" fill="#ffffff" opacity=".07"/>
+  <g transform="rotate(-14 930 180)">
+    <path d="M 760 180 A 170 54 0 0 0 1100 180" fill="none" stroke="#9ecbff" stroke-opacity=".75" stroke-width="2"/>
+    <circle r="7" fill="#ffffff">
+      <animateMotion dur="14s" repeatCount="indefinite" path="M 1100 180 A 170 54 0 1 0 760 180 A 170 54 0 1 0 1100 180"/>
+    </circle>
+  </g>
+
+  <!-- wordmark -->
+  <text x="80" y="170" class="t" font-size="104" font-weight="800" fill="url(#word)" letter-spacing="-3">zero-g</text>
+  <text x="84" y="222" class="t" font-size="28" fill="#c9d1d9">Zero gravity for your coding agent.</text>
+  <text x="84" y="272" class="m" font-size="18" fill="#79c0ff">next move first · every fact kept · spec → prod with go/no-go</text>
+</svg>
