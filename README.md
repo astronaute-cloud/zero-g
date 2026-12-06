@@ -39,37 +39,57 @@ You pay for every token, and you lose your place in the wall of text.
 
 ## ✦ Before / after
 
-<table>
-<tr>
-<th width="50%">Before</th>
-<th width="50%">After <code>/zero-g</code></th>
-</tr>
-<tr>
-<td valign="top">
+**You ask:** *"My Docker build reinstalls all pip packages every time I change
+one line of code. Why?"*
+
+#### ❌ Before: 229 words
 
 > Thanks for sharing that! Docker build caching can definitely be confusing,
-> so let's walk through what might be going on. When Docker builds an image,
-> it caches each layer, and if any layer changes, every layer after it…
+> so let's walk through what might be going on here.
 >
-> *(15 more lines)*
+> When Docker builds an image, it processes your Dockerfile instruction by
+> instruction, and each instruction creates a layer. Docker caches these
+> layers so that it can reuse them on later builds. However, there's an
+> important rule: if any layer changes, every layer that comes after it has
+> to be rebuilt as well.
 >
-> …Hope that helps, feel free to ask if anything is unclear!
+> Looking at your Dockerfile, you have `COPY . .` before
+> `RUN pip install -r requirements.txt`. This means that whenever you change
+> any file in your project, even a single line of code, the `COPY . .` layer
+> changes. And because the install step comes after it, Docker has to run
+> `pip install` again from scratch.
+>
+> The good news is that this is easy to fix! The common approach is to copy
+> only your requirements file first, install the dependencies, and then copy
+> the rest of your code. That way, the dependency layer only gets rebuilt when
+> `requirements.txt` actually changes.
+>
+> Here's what that could look like:
+>
+> ```dockerfile
+> COPY requirements.txt .
+> RUN pip install -r requirements.txt
+> COPY . .
+> ```
+>
+> After making this change, you should notice that your builds are much
+> faster when you only modify your application code.
+>
+> I hope this helps! Let me know if you have any other questions about Docker
+> or if anything is unclear.
 
-</td>
-<td valign="top">
+#### ✅ After `/zero-g`: 49 words
 
-Move `COPY . .` below `RUN pip install -r requirements.txt` in your
-`Dockerfile`. Any source edit currently invalidates the install layer.
+> Move `COPY . .` below the install step in your `Dockerfile`. Right now any
+> source edit invalidates the `pip install` layer.
+>
+> 1. `COPY requirements.txt .`
+> 2. `RUN pip install -r requirements.txt`
+> 3. `COPY . .`
+>
+> ~2 min. Next: run `docker build .` twice and check the second says `CACHED`.
 
-1. `COPY requirements.txt .`
-2. `RUN pip install -r requirements.txt`
-3. `COPY . .`
-
-~2 min. Next: `docker build .` twice, the second says `CACHED`.
-
-</td>
-</tr>
-</table>
+Same fix, same facts. Almost five times shorter, and the first line is the action.
 
 More side-by-side examples in [examples/](examples/before-after.md).
 
