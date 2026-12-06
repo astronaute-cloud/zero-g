@@ -165,10 +165,16 @@ Code, paths, numbers, error text and words like *not* or *only* are never cut.
 
 ## FAQ
 
-**Does it save tokens?** It removes intros, recaps and filler from output.
-The saving depends on your model and tasks, so measure it on yours:
-[`bench/`](bench/) runs 12 dev questions with and without zero-g and reports
-answer tokens and how many required facts each answer kept.
+**Does it save tokens?** Yes, measured. 12 dev questions, 3 runs each, on
+Claude Opus 5.5 through Claude Code:
+
+![zero-g benchmark: -51% answer tokens with /zero-g max, 100% of required facts kept](assets/benchmark.svg)
+
+`/zero-g max` cuts answers by half and still keeps every required fact.
+Standard level is about as short as a plain "Be concise." (−31% vs −30%);
+what it adds is the shape: next move first, numbered steps, nothing dropped.
+Raw answers and the method are in [`bench/`](bench/); run it on your own
+model and tasks.
 
 **Is it only for ADHD?** No. It is designed around how distractible readers
 act on text, and that helps anyone reading agent output between other tasks.

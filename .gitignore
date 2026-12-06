@@ -1,8 +1,7 @@
 # Launch notes, not part of the project
 LAUNCH.md
 
-# Benchmark output
-bench/results/
+# Python cache
 __pycache__/
 *.pyc
 
