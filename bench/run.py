@@ -11,13 +11,17 @@ Setups (arms):
   zero-g     the zero-g SKILL.md, standard level
   zero-g-max the zero-g SKILL.md, max level
 
-Usage:
+Usage, with a Claude subscription (Claude Code installed and logged in):
+  python bench/run.py --backend claude-code --dry-run
+  python bench/run.py --backend claude-code
+
+Usage, with the API (billed per token):
   pip install anthropic
   python bench/run.py --dry-run          # plan and cost estimate, no API call
   python bench/run.py                    # full run (needs credentials)
   python bench/run.py --runs 1 --only docker-cache,git-undo-pushed
 
-Credentials come from the environment (ANTHROPIC_API_KEY, or an
+API credentials come from the environment (ANTHROPIC_API_KEY, or an
 `ant auth login` profile). This script never asks for or stores a key.
 """
 
@@ -27,8 +31,11 @@ import argparse
 import datetime as dt
 import json
 import re
+import shutil
 import statistics
+import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -114,6 +121,59 @@ def run_one(client, model: str, effort: str, system: str | None, prompt: str) ->
     }
 
 
+CC_OPTIONAL_FLAGS = ["--tools", "--strict-mcp-config", "--max-turns"]
+
+
+def claude_code_flags(claude: str) -> set[str]:
+    """Which optional flags this Claude Code version supports."""
+    try:
+        out = subprocess.run([claude, "--help"], capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return set()
+    return {f for f in CC_OPTIONAL_FLAGS if f in out}
+
+
+def run_one_cc(claude: str, flags: set[str], model: str | None, system: str | None, prompt: str, workdir: str) -> dict:
+    """One answer through Claude Code (`claude -p`), billed to the user's subscription.
+
+    The zero-g text is appended to Claude Code's own system prompt, which is how
+    people actually use it. Tools are turned off so every setup answers from
+    knowledge only, in one turn.
+    """
+    cmd = [claude, "-p", prompt, "--output-format", "json"]
+    if model:
+        cmd += ["--model", model]
+    if system:
+        cmd += ["--append-system-prompt", system]
+    if "--tools" in flags:
+        cmd += ["--tools", ""]
+    if "--strict-mcp-config" in flags:
+        cmd += ["--strict-mcp-config"]
+    if "--max-turns" in flags:
+        cmd += ["--max-turns", "1"]
+
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600, cwd=workdir)
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        raise RuntimeError(f"claude exited {proc.returncode}: {(proc.stderr or proc.stdout).strip()[:300]}")
+    if data.get("is_error"):
+        raise RuntimeError(f"claude error: {str(data.get('result') or data.get('subtype'))[:300]}")
+
+    text = data.get("result") or ""
+    usage = data.get("usage") or {}
+    return {
+        "refused": False,
+        "stop_reason": data.get("subtype"),
+        "output_tokens": usage.get("output_tokens", 0),
+        # No free token counter without the API: ~4 characters per token.
+        "text_tokens": round(len(text) / 4),
+        "words": word_count(text),
+        "text": text,
+        "model_used": ",".join(sorted((data.get("modelUsage") or {}).keys())) or None,
+    }
+
+
 def summarize(results: list[dict], prompts: list[dict]) -> list[dict]:
     fact_total = {p["id"]: len(p["must_include"]) for p in prompts}
     rows = []
@@ -140,7 +200,7 @@ def summarize(results: list[dict], prompts: list[dict]) -> list[dict]:
 def to_markdown(rows: list[dict], meta: dict) -> str:
     base = next((r for r in rows if r["arm"] == "baseline"), None)
     lines = [
-        f"Model `{meta['model']}` · effort `{meta['effort']}` · "
+        f"Model `{meta['model']}` · effort `{meta['effort']}` · via {meta.get('backend', 'api')} · "
         f"{meta['prompts']} prompts × {meta['runs']} runs · {meta['date']}",
         "",
         "| Setup | Answer tokens (median) | vs baseline | Billed output tokens (median) | Words (median) | Facts kept |",
@@ -161,6 +221,13 @@ def to_markdown(rows: list[dict], meta: dict) -> str:
     refused = sum(r["refused"] for r in rows)
     if refused:
         lines += ["", f"{refused} refused answers excluded."]
+    if meta.get("backend") == "claude-code":
+        lines += [
+            "",
+            "Run through Claude Code (`claude -p`, tools off): every setup keeps Claude "
+            "Code's own system prompt, and zero-g or \"Be concise.\" is appended to it. "
+            "Answer tokens are estimated at 4 characters per token.",
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -180,15 +247,46 @@ def estimate(prompts: list[dict], runs: int, model: str, skill: str) -> str:
     )
 
 
+def finish(results: list[dict], prompts: list[dict], meta: dict) -> int:
+    if not results:
+        print("No results. Check access and the errors above.", file=sys.stderr)
+        return 1
+    used = sorted({r["model_used"] for r in results if r.get("model_used")})
+    if used:
+        meta["model"] = ", ".join(used)
+    rows = summarize(results, prompts)
+    table = to_markdown(rows, meta)
+    out = BENCH / "results"
+    out.mkdir(exist_ok=True)
+    model_tag = re.sub(r"[^A-Za-z0-9._-]", "_", meta["model"])
+    stem = f"{meta['date']}-{meta['backend']}-{model_tag}"
+    (out / f"{stem}.json").write_text(
+        json.dumps({"meta": meta, "summary": rows, "results": results}, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    (out / f"{stem}.md").write_text(table, encoding="utf-8")
+    print()
+    print(table)
+    print(f"Saved: bench/results/{stem}.json and .md")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", default=DEFAULT_MODEL)
-    ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
+    ap.add_argument("--backend", default="api", choices=["api", "claude-code"],
+                    help="api: Anthropic API, billed per token. claude-code: `claude -p`, uses your subscription")
+    ap.add_argument("--model", default=None, help=f"default: {DEFAULT_MODEL} (api) or Claude Code's default")
+    ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"],
+                    help="api backend only")
     ap.add_argument("--runs", type=int, default=3, help="runs per prompt per setup (default 3)")
     ap.add_argument("--only", default="", help="comma-separated prompt ids")
-    ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--dry-run", action="store_true", help="print the plan and estimate, call nothing")
+    ap.add_argument("--workers", type=int, default=None, help="parallel requests (default 4 api, 2 claude-code)")
+    ap.add_argument("--dry-run", action="store_true", help="print the plan, call nothing")
     args = ap.parse_args()
+
+    cc = args.backend == "claude-code"
+    workers = args.workers or (2 if cc else 4)
+    model = args.model or (None if cc else DEFAULT_MODEL)
 
     prompts = json.loads((BENCH / "prompts.json").read_text(encoding="utf-8"))
     if args.only:
@@ -199,8 +297,19 @@ def main() -> int:
             return 2
 
     skill = load_skill()
-    print(f"Plan: {len(prompts)} prompts × {len(ARMS)} setups × {args.runs} runs")
-    print("Estimate:", estimate(prompts, args.runs, args.model, skill))
+    print(f"Plan: {len(prompts)} prompts × {len(ARMS)} setups × {args.runs} runs via {args.backend}")
+    if cc:
+        print(f"Cost: no API charge; {len(prompts) * len(ARMS) * args.runs} requests count against your subscription limits.")
+    else:
+        print("Estimate:", estimate(prompts, args.runs, model, skill))
+
+    claude = None
+    if cc:
+        claude = shutil.which("claude") or str(Path.home() / ".local" / "bin" / "claude")
+        if not Path(claude).exists():
+            print("Claude Code not found. Install it: curl -fsSL https://claude.ai/install.sh | bash", file=sys.stderr)
+            return 2
+
     if args.dry_run:
         for p in prompts:
             for pat in p["must_include"]:
@@ -208,30 +317,41 @@ def main() -> int:
         print("Dry run: prompts and fact patterns are valid. Nothing was sent.")
         return 0
 
-    try:
-        import anthropic
-    except ImportError:
-        print("Install the SDK first: pip install anthropic", file=sys.stderr)
-        return 2
-
-    client = anthropic.Anthropic()
     jobs = [(arm, p, i) for p in prompts for arm in ARMS for i in range(args.runs)]
     results: list[dict] = []
+    meta = {
+        "backend": args.backend,
+        "model": model or "claude-code-default",
+        "effort": "default" if cc else args.effort,
+        "runs": args.runs,
+        "prompts": len(prompts),
+        "date": dt.date.today().isoformat(),
+    }
 
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = {
-            pool.submit(run_one, client, args.model, args.effort, system_for(arm, skill), p["prompt"]): (arm, p, i)
-            for arm, p, i in jobs
-        }
+    if cc:
+        flags = claude_code_flags(claude)
+        print(f"Claude Code flags in use: {', '.join(sorted(flags)) or 'none'}")
+        workdir = tempfile.mkdtemp(prefix="zero-g-bench-")  # empty dir: no project CLAUDE.md
+        submit = lambda arm, p: (run_one_cc, claude, flags, model, system_for(arm, skill), p["prompt"], workdir)
+        api_errors: tuple = ()
+    else:
+        try:
+            import anthropic
+        except ImportError:
+            print("Install the SDK first: pip install anthropic", file=sys.stderr)
+            return 2
+        client = anthropic.Anthropic()
+        submit = lambda arm, p: (run_one, client, model, args.effort, system_for(arm, skill), p["prompt"])
+        api_errors = (anthropic.APIStatusError, anthropic.APIConnectionError)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(*submit(arm, p)): (arm, p, i) for arm, p, i in jobs}
         for done, fut in enumerate(as_completed(futures), 1):
             arm, p, i = futures[fut]
             try:
                 r = fut.result()
-            except anthropic.APIStatusError as e:
-                print(f"[{done}/{len(jobs)}] {arm} · {p['id']} · API error {e.status_code}: {e.message}", file=sys.stderr)
-                continue
-            except anthropic.APIConnectionError as e:
-                print(f"[{done}/{len(jobs)}] {arm} · {p['id']} · connection error: {e}", file=sys.stderr)
+            except (RuntimeError, subprocess.TimeoutExpired, *api_errors) as e:
+                print(f"[{done}/{len(jobs)}] {arm} · {p['id']} · error: {e}", file=sys.stderr)
                 continue
             r.update(arm=arm, prompt_id=p["id"], run=i)
             if r["refused"]:
@@ -242,28 +362,7 @@ def main() -> int:
             tokens = "refused" if r["refused"] else f"{r['text_tokens']} tokens"
             print(f"[{done}/{len(jobs)}] {arm} · {p['id']} · {tokens}")
 
-    if not results:
-        print("No results. Check credentials and model access.", file=sys.stderr)
-        return 1
-
-    date = dt.date.today().isoformat()
-    meta = {"model": args.model, "effort": args.effort, "runs": args.runs, "prompts": len(prompts), "date": date}
-    rows = summarize(results, prompts)
-    table = to_markdown(rows, meta)
-
-    out = BENCH / "results"
-    out.mkdir(exist_ok=True)
-    stem = f"{date}-{args.model}"
-    (out / f"{stem}.json").write_text(
-        json.dumps({"meta": meta, "summary": rows, "results": results}, indent=2, ensure_ascii=False),
-        encoding="utf-8",
-    )
-    (out / f"{stem}.md").write_text(table, encoding="utf-8")
-
-    print()
-    print(table)
-    print(f"Saved: bench/results/{stem}.json and .md")
-    return 0
+    return finish(results, prompts, meta)
 
 
 if __name__ == "__main__":

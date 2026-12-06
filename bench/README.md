@@ -5,6 +5,20 @@ still say what they must.
 
 ## Run it
 
+**With a Claude subscription** (Claude Code installed and logged in, no API
+charge; the requests count against your plan's limits):
+
+```bash
+python bench/run.py --backend claude-code --dry-run
+python bench/run.py --backend claude-code
+```
+
+Every setup keeps Claude Code's own system prompt; zero-g or "Be concise." is
+appended to it, which is how people use it. Tools are off so each answer is
+one turn. Answer tokens are estimated at 4 characters per token.
+
+**With the API** (billed per token):
+
 ```bash
 pip install anthropic
 python bench/run.py --dry-run   # plan + cost estimate, sends nothing
