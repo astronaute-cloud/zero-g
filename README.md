@@ -9,6 +9,8 @@
   <a href="integrations/"><img alt="Cursor, Codex, Gemini, Copilot, Windsurf" src="https://img.shields.io/badge/also-Cursor%20%C2%B7%20Codex%20%C2%B7%20Gemini%20%C2%B7%20Copilot-30363d?style=flat-square"></a>
 </p>
 
+**English** · [Français](README.fr.md)
+
 ### Half the tokens. Every fact kept. Features shipped with a go/no-go.
 
 zero-g is a skill for coding agents that strips the dead weight from every answer,<br>
@@ -164,7 +166,7 @@ Then type `/zero-g`. That's it.
 
 ## ✦ Missions: from brief to production
 
-Hand it a requirements document (PRD, brief, cahier des charges, issue) or a
+Hand it a requirements document (PRD, brief, spec, issue) or a
 one-line idea. It runs 8 phases and stops at 3 gates where you decide.
 
 | # | Phase | What happens | You |
@@ -179,7 +181,7 @@ one-line idea. It runs 8 phases and stops at 3 gates where you decide.
 | 8 | **Launch** | Pre-flight checklist, PR, changelog, rollback plan | 🚀 **launch** |
 
 ```text
-You:    /zero-g mission docs/cahier-des-charges.pdf
+You:    /zero-g mission docs/requirements.pdf
 Agent:  Mission 1/8 · INTAKE · Shop v2
         Feature map: 1. Order export · M   2. Promo codes · M
         Open questions (reply "defaults"): …
@@ -189,7 +191,7 @@ Agent:  Mission 2/8 · SPEC · 2 specs · requirements covered 14/14
 You:    go
 Agent:  Mission 3/8 · PLAN · 9 tasks · ~6 h · covers checks 11/11
         GO / NO-GO · plan
-You:    fais le todo
+You:    build it
 Agent:  task 1/9 · add orders.exported_at migration … task 9/9
         Review · 1 blocker fixed · 2 should-fix
         Security · 1 high fixed (missing ownership check) · npm audit clean

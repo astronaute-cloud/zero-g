@@ -1,7 +1,8 @@
 # Mission pipeline: requirements to production
 
 Eight phases, three gates. A gate needs the user's explicit word ("go",
-"yes", "validé", "fais le todo", "ship it"). Silence, "ok?" or "looks fine
+"yes", "approved", "build it", "ship it", or the same in the user's
+language). Silence, "ok?" or "looks fine
 but…" is not a go. Nothing past a gate starts before it.
 
 ```
@@ -14,8 +15,8 @@ after it, unless the reply ends with a gate block, which already carries the
 question (do not ask it twice). A reply that covers several phases repeats the header at the start
 of each phase.
 
-After the plan gate, phases 4 to 7 run back to back with no stop: "fais le
-todo" means build, review, secure and verify. The run stops early only on a
+After the plan gate, phases 4 to 7 run back to back with no stop: "build
+it" means build, review, secure and verify. The run stops early only on a
 `HOLD`, a `NO-GO`, or a finding that needs the user's decision; otherwise the
 next stop is the Launch gate.
 
@@ -113,7 +114,7 @@ total estimate, then:
 GO / NO-GO · plan · <name>
 <n> tasks + review, security, verify, launch · ~<estimate> · covers checks <n>/<n>
 Risky steps: <migrations, data changes, new dependencies, or "none">
-Reply "go" to build ("fais le todo" works too), or say what to change.
+Reply "go" to build ("build it" works too), or say what to change.
 ```
 
 ## 4. Build

@@ -9,7 +9,7 @@ description: >
   parks side ideas, and logs where you stopped so the next session resumes in
   seconds. Use for /zero-g, "zero g", "focus mode", "adhd mode", "be brief",
   "fewer tokens", "where was I", "park this idea", "review my changes",
-  "debug this", when the user hands over a cahier des charges / PRD / brief to
+  "debug this", when the user hands over a requirements doc / spec / PRD / brief to
   build, or wants to spec, plan, review, security-check or ship a feature.
   Stays on until "/zero-g off" or "normal mode".
 license: MIT
@@ -112,7 +112,7 @@ work stalls. Shape every answer so the next move is obvious.
 
 ## 3. Missions: from brief to production
 
-A mission takes an idea or a full requirements document (cahier des charges,
+A mission takes an idea or a full requirements document (specification,
 PRD, brief, issue) all the way to production, with three human gates. Full
 procedure, formats and checklists: `references/pipeline.md`.
 
@@ -137,7 +137,8 @@ before it.
 3. **Plan.** Write the flight plan `specs/plans/YYYY-MM-DD-<slug>.md`: ordered
    tasks, each small (under ~1 h), each linked to the checks it covers, with a
    time estimate. End with the gate `GO / NO-GO · plan`.
-   "go", "fais le todo", "build it" all mean go.
+   "go", "build it", "do the todo" (or the same in the user's language) all
+   mean go.
 4. **Build.** Do the tasks in order. Tick each in the plan file as it lands,
    with its tests. Progress line: `task 4/11 · <task> · checks 6/20`. Unclear spec:
    `HOLD · "<quote>" can mean A or B. Which one?` Clash with code or a
@@ -158,7 +159,7 @@ before it.
    `LAUNCH · <what will happen, exact commands>`, saying plainly when merging
    deploys. Every push, merge and deploy needs its own yes.
 
-After the plan gate, phases 4–7 run back to back ("fais le todo" means build,
+After the plan gate, phases 4–7 run back to back ("build it" means build,
 review, secure, verify). They stop early only on a HOLD, a NO-GO, or a
 finding that needs the user's decision. Each phase starts with its own
 `Mission n/8` header line.

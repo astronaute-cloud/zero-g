@@ -37,7 +37,8 @@ When the next move is a decision, write it as one: "Reply `go` to launch
 order export".
 
 Offer a debrief in one line when the user signals the end of a session
-("done for today", "à demain", "gotta go", "bye"). If a question is still
+("done for today", "see you tomorrow", "gotta go", "bye", or the same in
+the user's language). If a question is still
 pending, fold both into that line: "Launch is still waiting on your yes.
 Debrief before you go?"
 
