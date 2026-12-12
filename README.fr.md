@@ -16,15 +16,53 @@
 zero-g est un skill pour agents de code qui enlève le superflu de chaque réponse,<br>
 garde ta concentration d'une session à l'autre, et emmène un cahier des charges jusqu'à la production.
 
-[**Installation**](#-installation) · [**Commandes**](#-commandes) · [**Missions**](#-missions) · [**Benchmark**](#-benchmark)
+[**Démarrer**](#-démarrer) · [**Installation**](#-installation) · [**Commandes**](#-commandes) · [**Missions**](#-missions) · [**Benchmark**](#-benchmark)
 
 </div>
 
 <br>
 
 <p align="center">
-  <img src="assets/demo.svg" alt="/zero-g review dans un terminal : quatre problèmes classés, trois corrigés, rien de poussé" width="740">
+  <img src="assets/demo.svg" alt="Lancer claude, taper /zero-g, puis /zero-g review : problèmes classés, deux bloquants corrigés, rien de commité" width="740">
 </p>
+
+## ✦ Démarrer
+
+**1. Installe-le une seule fois.** Dans ton terminal :
+
+```bash
+claude plugin marketplace add astronaute-cloud/zero-g
+claude plugin install zero-g@zero-g
+```
+
+**2. Ouvre Claude Code dans ton projet :**
+
+```bash
+cd mon-projet
+claude
+```
+
+**3. Tape `/zero-g`** dans Claude Code, puis parle-lui normalement :
+
+```text
+> /zero-g
+  Zero-g activé, niveau standard. On travaille sur quoi ?
+
+> Mon build Docker réinstalle tous les paquets pip à chaque ligne de code changée. Pourquoi ?
+  Copie `requirements.txt` et installe avant de copier le reste du code. …
+```
+
+Il reste activé jusqu'à `/zero-g off`. Quatre choses à essayer ensuite :
+
+| Tape ça | Tu obtiens |
+|---|---|
+| `/zero-g review` | Tes changements non commités vérifiés, le pire problème en premier |
+| `/zero-g fix <ton bug>` | La cause, la correction, et un test qui le prouve |
+| `/zero-g mission <ton idée>` | Une spec et un plan à valider, puis le code |
+| `/auto-model on` | Haiku, Sonnet ou Opus choisi pour chaque message |
+
+Chaque commande en action dans [les exemples](examples/examples.fr.md). Pas sur
+Claude Code ? Voir [les autres agents](#-installation).
 
 ## ✦ Pourquoi
 
@@ -44,57 +82,78 @@ Tu paies chaque token, et tu te perds dans le mur de texte.
 **Tu demandes :** *« Mon build Docker réinstalle tous les paquets pip à chaque fois
 que je change une ligne de code. Pourquoi ? »*
 
-#### ❌ Avant : 229 mots
+#### ❌ Sans zero-g : 199 mots
 
-> Merci de partager ça ! Le cache de build Docker peut vraiment être déroutant,
-> alors voyons ensemble ce qui se passe ici.
->
-> Quand Docker construit une image, il traite ton Dockerfile instruction par
-> instruction, et chaque instruction crée une couche. Docker met ces couches en
-> cache pour pouvoir les réutiliser aux builds suivants. Mais il y a une règle
-> importante : si une couche change, toutes les couches qui viennent après
-> doivent aussi être reconstruites.
->
-> Dans ton Dockerfile, tu as `COPY . .` avant
-> `RUN pip install -r requirements.txt`. Cela veut dire que dès que tu modifies
-> un fichier de ton projet, même une seule ligne de code, la couche `COPY . .`
-> change. Et comme l'installation vient après, Docker doit relancer
-> `pip install` depuis zéro.
->
-> La bonne nouvelle, c'est que c'est facile à corriger ! L'approche habituelle
-> est de copier d'abord uniquement ton fichier de dépendances, de les installer,
-> puis de copier le reste de ton code. Ainsi, la couche des dépendances n'est
-> reconstruite que si `requirements.txt` change vraiment.
->
-> Voici à quoi ça pourrait ressembler :
+> Ton `Dockerfile` copie tout ton code avant d'installer les paquets :
 >
 > ```dockerfile
+> COPY . .                              # ligne 3
+> RUN pip install -r requirements.txt   # ligne 4
+> ```
+>
+> Docker met chaque étape en cache dans une couche, et quand une couche change,
+> il reconstruit toutes les suivantes. Modifier n'importe quel fichier invalide
+> `COPY . .`, donc `pip install` est relancé même si `requirements.txt` n'a pas
+> changé.
+>
+> Pour corriger, copie `requirements.txt` et installe d'abord, puis copie le reste :
+>
+> ```dockerfile
+> FROM python:3.12-slim
+> WORKDIR /app
 > COPY requirements.txt .
 > RUN pip install -r requirements.txt
 > COPY . .
+> CMD ["python", "-m", "api.server"]
 > ```
 >
-> Après ce changement, tes builds devraient être beaucoup plus rapides quand tu
-> ne modifies que le code de ton application.
+> Le premier build après ce changement réinstallera encore tout. Ensuite, pip
+> n'est relancé que si `requirements.txt` ou l'image de base change, ou si le
+> cache de build est vidé.
 >
-> J'espère que ça t'aide ! N'hésite pas si tu as d'autres questions sur Docker
-> ou si quelque chose n'est pas clair.
-
-#### ✅ Après `/zero-g` : 49 mots
-
-> Place `COPY . .` après l'étape d'installation dans ton `Dockerfile`. Pour
-> l'instant, chaque modification du code invalide la couche `pip install`.
+> J'ai remarqué deux autres choses :
+> - **Pas de `.dockerignore` :** `COPY . .` copie aussi `.git`, `__pycache__` et
+>   un éventuel virtualenv local dans l'image. Ajoute un `.dockerignore` qui les
+>   liste, pour que les commits et les fichiers qui traînent n'invalident pas
+>   cette couche et n'alourdissent pas l'image.
+> - **`api.server` manquant :** `CMD` lance `api.server`, mais il n'y a pas de
+>   `api/server.py` dans les fichiers suivis. S'il n'est pas généré ailleurs, le
+>   conteneur plantera au démarrage.
 >
-> 1. `COPY requirements.txt .`
-> 2. `RUN pip install -r requirements.txt`
-> 3. `COPY . .`
+> Tu veux que je réorganise le `Dockerfile` et que j'ajoute le `.dockerignore` ?
+
+#### ✅ Avec `/zero-g` : 119 mots
+
+> Copie `requirements.txt` et installe avant de copier le reste du code. Dans
+> ton `Dockerfile`, `COPY . .` (ligne 3) passe avant `pip install` (ligne 4).
+> Chaque fichier modifié invalide la couche `COPY`, et Docker reconstruit
+> ensuite toutes les couches suivantes.
 >
-> ~2 min. Ensuite : lance `docker build .` deux fois et vérifie que le second affiche `CACHED`.
+> ```diff
+>  WORKDIR /app
+> -COPY . .
+> +COPY requirements.txt .
+>  RUN pip install -r requirements.txt
+> +COPY . .
+>  CMD ["python", "-m", "api.server"]
+> ```
+>
+> Maintenant, pip n'est relancé que si `requirements.txt` ou l'image de base change.
+>
+> Vérifie : fais un build, modifie une ligne dans `api/orders.py`, refais un
+> build. L'étape `pip install` doit afficher `CACHED`.
+>
+> Remarqué aussi : `CMD` lance `api.server`, mais il n'y a pas de
+> `api/server.py` suivi dans le dépôt, donc le conteneur plantera sûrement au
+> démarrage. On le fait ensuite, ou on le met de côté ?
 
-Même correction, mêmes infos. Presque cinq fois plus court, et la première ligne est l'action.
-(Nombre de mots mesuré sur la version anglaise.)
+Même correction, et la première ligne est l'action. `/zero-g max` répond en 56 mots.
 
-D'autres exemples côte à côte dans [examples/](examples/before-after.md).
+Vraies réponses de Claude Opus 5.5 dans Claude Code, sur le même petit projet,
+traduites de l'anglais (les mots sont comptés en anglais). Trois essais à chaque
+fois : 199 à 208 mots sans zero-g, 100 à 119 avec, 56 à 69 avec `max`. Les
+réponses courtes peuvent laisser tomber des remarques annexes, comme le
+`.dockerignore` manquant ici. D'autres dans [les exemples](examples/examples.fr.md).
 
 ## ✦ Benchmark
 
@@ -202,6 +261,8 @@ ligne. Il enchaîne 8 phases et s'arrête à 3 étapes où c'est toi qui décide
 | 7 | **Verify** | Tous les tests, lint, types, build | |
 | 8 | **Launch** | Checklist avant décollage, PR, changelog, plan de retour arrière | 🚀 **launch** |
 
+À quoi ressemble une mission, en raccourci :
+
 ```text
 Toi :   /zero-g mission docs/cahier-des-charges.pdf
 Agent : Mission 1/8 · INTAKE · Boutique v2
@@ -284,21 +345,19 @@ dans `~/.claude/agents/`.
 ## ✦ Orbite : ne jamais perdre le fil
 
 ```text
-Toi :   /zero-g park ajouter une limite de requêtes sur la route de connexion
-Agent : Mis de côté (#3). Retour à : tests de l'export des commandes.
+> /zero-g park ajouter une limite de requêtes sur la route de connexion
+  Mis de côté (#1). Retour à : corriger #3 avec une `ValueError` quand `qty < 1` …
 
-Toi :   fini pour aujourd'hui
-Agent : Un debrief avant de partir ?
-Toi :   /zero-g debrief
-Agent : Noté dans specs/LOG.md · Prochaine action : lancer `npm test -- export.test.ts`
-        La prochaine fois : /zero-g resume
+> /zero-g debrief
+  Noté dans specs/LOG.md · Ensuite : dans `total` (`api/orders.py`), lever `ValueError` quand `qty < 1` …
+  La prochaine fois : /zero-g resume
 
-(le lendemain matin)
-Toi :   /zero-g resume
-Agent : Dernière session (2026-12-05) : l'export CSV marche pour 10k commandes
-        Où : Mission 7/8 · VERIFY · critères 2/3
-        Prochaine action : lancer `npm test -- export.test.ts`, corriger l'erreur de format de date
-        Mises de côté : 3 idées · /zero-g parked pour les voir
+(le lendemain, dans une nouvelle session)
+
+> /zero-g resume
+  Dernière session (2026-12-12) : les deux bloquants de la relecture sont corrigés. …
+  Ensuite : confirmer que `total` doit refuser `qty < 1`, rien ne le vérifie aujourd'hui. …
+  Mis de côté : 1 idée · `/zero-g parked` pour la voir
 ```
 
 Du Markdown simple dans ton dépôt : `specs/LOG.md` et `specs/PARKED.md`.

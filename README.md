@@ -16,15 +16,53 @@
 zero-g is a skill for coding agents that strips the dead weight from every answer,<br>
 keeps your focus across sessions, and takes a requirements doc all the way to production.
 
-[**Install**](#-install) · [**Commands**](#-commands) · [**Missions**](#-missions-from-brief-to-production) · [**Benchmark**](#-benchmark)
+[**Quick start**](#-quick-start) · [**Install**](#-install) · [**Commands**](#-commands) · [**Missions**](#-missions-from-brief-to-production) · [**Benchmark**](#-benchmark)
 
 </div>
 
 <br>
 
 <p align="center">
-  <img src="assets/demo.svg" alt="/zero-g review in a terminal: four findings ranked, three fixed, nothing pushed" width="740">
+  <img src="assets/demo.svg" alt="Start claude, type /zero-g, then /zero-g review: findings ranked, two blockers fixed, nothing committed" width="740">
 </p>
+
+## ✦ Quick start
+
+**1. Install it once.** In your terminal:
+
+```bash
+claude plugin marketplace add astronaute-cloud/zero-g
+claude plugin install zero-g@zero-g
+```
+
+**2. Open Claude Code in your project:**
+
+```bash
+cd my-project
+claude
+```
+
+**3. Type `/zero-g`** in Claude Code, then talk to it as usual:
+
+```text
+> /zero-g
+  Zero-g on, standard level. What are we working on?
+
+> My Docker build reinstalls all pip packages every time I change one line of code. Why?
+  Copy `requirements.txt` and install before copying the rest of the code. …
+```
+
+It stays on until you type `/zero-g off`. Four things to try next:
+
+| Type this | You get |
+|---|---|
+| `/zero-g review` | Your uncommitted changes checked, worst problem first |
+| `/zero-g fix <your bug>` | The cause, the fix, and a test that proves it |
+| `/zero-g mission <your idea>` | A spec and a plan to approve, then the build |
+| `/auto-model on` | Haiku, Sonnet or Opus picked for each message |
+
+See each one in action in [examples/](examples/examples.md). Not on Claude Code?
+[Other agents](#-install).
 
 ## ✦ Why
 
@@ -44,56 +82,76 @@ You pay for every token, and you lose your place in the wall of text.
 **You ask:** *"My Docker build reinstalls all pip packages every time I change
 one line of code. Why?"*
 
-#### ❌ Before: 229 words
+#### ❌ Without zero-g: 199 words
 
-> Thanks for sharing that! Docker build caching can definitely be confusing,
-> so let's walk through what might be going on here.
->
-> When Docker builds an image, it processes your Dockerfile instruction by
-> instruction, and each instruction creates a layer. Docker caches these
-> layers so that it can reuse them on later builds. However, there's an
-> important rule: if any layer changes, every layer that comes after it has
-> to be rebuilt as well.
->
-> Looking at your Dockerfile, you have `COPY . .` before
-> `RUN pip install -r requirements.txt`. This means that whenever you change
-> any file in your project, even a single line of code, the `COPY . .` layer
-> changes. And because the install step comes after it, Docker has to run
-> `pip install` again from scratch.
->
-> The good news is that this is easy to fix! The common approach is to copy
-> only your requirements file first, install the dependencies, and then copy
-> the rest of your code. That way, the dependency layer only gets rebuilt when
-> `requirements.txt` actually changes.
->
-> Here's what that could look like:
+> Your `Dockerfile` copies all your code before it installs packages:
 >
 > ```dockerfile
+> COPY . .                              # line 3
+> RUN pip install -r requirements.txt   # line 4
+> ```
+>
+> Docker caches each step as a layer, and when one layer changes, it rebuilds
+> every layer after it. Changing any file invalidates `COPY . .`, so
+> `pip install` reruns even though `requirements.txt` is the same.
+>
+> To fix it, copy `requirements.txt` and install first, then copy the rest:
+>
+> ```dockerfile
+> FROM python:3.12-slim
+> WORKDIR /app
 > COPY requirements.txt .
 > RUN pip install -r requirements.txt
 > COPY . .
+> CMD ["python", "-m", "api.server"]
 > ```
 >
-> After making this change, you should notice that your builds are much
-> faster when you only modify your application code.
+> The first build after this change will still install everything. After that,
+> pip only reruns when `requirements.txt` or the base image changes, or if the
+> build cache is cleared.
 >
-> I hope this helps! Let me know if you have any other questions about Docker
-> or if anything is unclear.
-
-#### ✅ After `/zero-g`: 49 words
-
-> Move `COPY . .` below the install step in your `Dockerfile`. Right now any
-> source edit invalidates the `pip install` layer.
+> I noticed two other things:
+> - **Missing `.dockerignore`:** `COPY . .` also copies `.git`, `__pycache__`
+>   and any local virtualenv into the image. Add a `.dockerignore` listing
+>   those, so commits and stray files don't invalidate that layer or bloat the
+>   image.
+> - **Missing `api.server`:** `CMD` runs `api.server`, but there's no
+>   `api/server.py` in the tracked files. Unless it's untracked or generated
+>   elsewhere, the container will fail on startup.
 >
-> 1. `COPY requirements.txt .`
-> 2. `RUN pip install -r requirements.txt`
-> 3. `COPY . .`
+> Want me to reorder the `Dockerfile` and add the `.dockerignore`?
+
+#### ✅ With `/zero-g`: 119 words
+
+> Copy `requirements.txt` and install before copying the rest of the code. In
+> your `Dockerfile`, `COPY . .` (line 3) runs before `pip install` (line 4). Any
+> changed file invalidates the `COPY` layer, and Docker then rebuilds every
+> layer after it.
 >
-> ~2 min. Next: run `docker build .` twice and check the second says `CACHED`.
+> ```diff
+>  WORKDIR /app
+> -COPY . .
+> +COPY requirements.txt .
+>  RUN pip install -r requirements.txt
+> +COPY . .
+>  CMD ["python", "-m", "api.server"]
+> ```
+>
+> Now pip reruns only when `requirements.txt` or the base image changes.
+>
+> Check: build once, edit a line in `api/orders.py`, then build again. The
+> `pip install` step should show `CACHED`.
+>
+> Also noticed: `CMD` runs `api.server`, but there is no `api/server.py` tracked
+> in the repo, so the container will likely fail at startup. Want it next, or
+> park it?
 
-Same fix, same facts. Almost five times shorter, and the first line is the action.
+Same fix, and the first line is the action. `/zero-g max` answers in 56 words.
 
-More side-by-side examples in [examples/](examples/before-after.md).
+Real answers from Claude Opus 5.5 in Claude Code, on the same small project. We
+asked three times each: 199 to 208 words without zero-g, 100 to 119 with it, 56
+to 69 with `max`. The shorter answers can drop side remarks, like the missing
+`.dockerignore` here. More in [examples/](examples/examples.md).
 
 ## ✦ Benchmark
 
@@ -201,6 +259,8 @@ one-line idea. It runs 8 phases and stops at 3 gates where you decide.
 | 7 | **Verify** | Full tests, lint, types, build | |
 | 8 | **Launch** | Pre-flight checklist, PR, changelog, rollback plan | 🚀 **launch** |
 
+What a mission looks like, shortened:
+
 ```text
 You:    /zero-g mission docs/requirements.pdf
 Agent:  Mission 1/8 · INTAKE · Shop v2
@@ -279,21 +339,19 @@ with the Claude Code plugin; for a manual install, also copy `agents/` to
 ## ✦ Orbit: never lose the thread
 
 ```text
-You:    /zero-g park add rate limiting to the login route
-Agent:  Parked (#3). Back to: order export tests.
+> /zero-g park add rate limiting to the login route
+  Parked (#1). Back to: fix #3 by raising `ValueError` when `qty < 1` …
 
-You:    done for today
-Agent:  Want a debrief before you go?
-You:    /zero-g debrief
-Agent:  Logged to specs/LOG.md · Next: run `npm test -- export.test.ts`
-        Next time: /zero-g resume
+> /zero-g debrief
+  Logged to specs/LOG.md · Next: in `total` (`api/orders.py`), raise `ValueError` when `qty < 1` …
+  Next time: /zero-g resume
 
-(next morning)
-You:    /zero-g resume
-Agent:  Last session (2026-12-05): CSV export works for 10k orders
-        Where: Mission 7/8 · VERIFY · checks 2/3
-        Next: run `npm test -- export.test.ts`, fix the date-format failure
-        Parked: 3 ideas · /zero-g parked to see them
+(the next day, in a new session)
+
+> /zero-g resume
+  Last session (2026-12-12): both review blockers fixed. …
+  Next: confirm that `total` should reject `qty < 1`, since it has no check today. …
+  Parked: 1 idea · `/zero-g parked` to see it
 ```
 
 Plain Markdown in your repo: `specs/LOG.md` and `specs/PARKED.md`.
