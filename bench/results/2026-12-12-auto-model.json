@@ -1,0 +1,3204 @@
+{
+ "meta": {
+  "date": "2026-12-12",
+  "claude_code": "2.1.345",
+  "runs": 5,
+  "models": {
+   "quick": "haiku",
+   "question": "sonnet",
+   "code": "opus"
+  }
+ },
+ "runs": [
+  {
+   "scenario": "mixed",
+   "arm": "opus",
+   "run": 1,
+   "cost": 0.30633140000000003,
+   "seconds": 41.3,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-opus-5-5": {
+     "inputTokens": 54,
+     "outputTokens": 3463,
+     "thinkingTokens": 71,
+     "cacheReadInputTokens": 439357,
+     "cacheCreationInputTokens": 18623,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 18623,
+     "webSearchRequests": 0,
+     "costUSD": 0.30633140000000003,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.8,
+     "cost": 0.112449,
+     "answer": "HTTP 409 Conflict means the server understood the request but couldn't complete it because it conflicts with the current state of the resource, such as a duplicate entry or an edit based on an outdated version."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.4,
+     "cost": 0.016022,
+     "answer": "It defines a `Cart` class that stores line items (name, price, quantity) and computes a total, with an optional discount code applied through `apply_discount`.\n\nThere's a likely bug at `shop/cart.py:12`: `total()` sums prices but ignores `qty`, so 3 items at $10 total $10 instead of $30. The fix is `line[\"price\"] * line[\"qty\"]`. Want me to make it?"
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.6,
+     "cost": 0.017035,
+     "answer": "`load_config(path)`, at `shop/settings.py:6`. It reads a JSON file and merges its values over `DEFAULTS`."
+    },
+    {
+     "kind": "code",
+     "prompt": "The cart total is wrong when a quantity is above 1. Fix it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 9.6,
+     "cost": 0.052672,
+     "answer": "The cart total now counts quantities: `shop/cart.py:12` multiplies each line's price by its `qty` before applying any discount.\n\nI added `test_total_multiplies_price_by_quantity` in `tests/test_cart.py`, which checks that 3 mugs at 10 plus 1 pen at 2 total 32. Both tests in the suite pass. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.6,
+     "cost": 0.006957,
+     "answer": "`git log -5` (add `--oneline` for a compact, one-line-per-commit view)."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.8,
+     "cost": 0.007108,
+     "answer": "`apply_discount` is called from two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, in `invoice_line()`\n\nIt's defined in `shop/discounts.py`."
+    },
+    {
+     "kind": "code",
+     "prompt": "Discount codes should ignore case and surrounding spaces. Change it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 7.2,
+     "cost": 0.03288,
+     "answer": "Discount codes now ignore case and surrounding spaces, so `\"  Welcome10 \"` works like `WELCOME10`. The change is in `apply_discount` (`shop/discounts.py`), so it covers both cart totals and invoice lines.\n\nI added `tests/test_discounts.py`, which tests the code variants and checks that missing, blank or unknown codes still give no discount. All 4 tests pass. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.6,
+     "cost": 0.007402,
+     "answer": "\"Tu pedido ha sido enviado\", or more formally, \"Su pedido ha sido enviado.\""
+    },
+    {
+     "kind": "code",
+     "prompt": "load_config crashes when the file does not exist. Return the defaults instead, and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 8.1,
+     "cost": 0.043032,
+     "answer": "`load_config` now returns a copy of the defaults when the file doesn't exist (`shop/settings.py:6`). Other problems, such as invalid JSON or a permissions error, still raise, so a broken config isn't silently ignored.\n\nI added `tests/test_settings.py`, which covers the missing file and checks that values in an existing file still override the defaults. All 6 tests pass. Nothing is committed yet."
+    },
+    {
+     "kind": "question",
+     "prompt": "Summarize what changed in this session, in three bullets.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.6,
+     "cost": 0.010775,
+     "answer": "- **Cart total:** `Cart.total()` in `shop/cart.py` now multiplies price by quantity, with a new test in `tests/test_cart.py`.\n- **Discount codes:** `apply_discount` in `shop/discounts.py` now ignores case and surrounding spaces, with tests in the new `tests/test_discounts.py`.\n- **Config loading:** `load_config` in `shop/settings.py` now returns the defaults when the file doesn't exist, with tests in the new `tests/test_settings.py`.\n\nAll 6 tests pass, and nothing is committed yet."
+    }
+   ]
+  },
+  {
+   "scenario": "mixed",
+   "arm": "opus",
+   "run": 2,
+   "cost": 0.3267336,
+   "seconds": 43.7,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-opus-5-5": {
+     "inputTokens": 56,
+     "outputTokens": 3744,
+     "thinkingTokens": 50,
+     "cacheReadInputTokens": 472148,
+     "cacheCreationInputTokens": 19650,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 19650,
+     "webSearchRequests": 0,
+     "costUSD": 0.3267336,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.7,
+     "cost": 0.112369,
+     "answer": "HTTP 409 Conflict means the server understood your request but couldn't complete it because it clashes with the resource's current state, such as creating a duplicate record or updating an outdated version."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.4,
+     "cost": 0.016049,
+     "answer": "`shop/cart.py` defines a `Cart` class: `add()` stores items (name, price, quantity), and `total()` sums the prices and applies an optional discount code through `apply_discount`.\n\nThere's a likely bug on line 12: `total()` ignores `qty`, so 3 items at $10 come to $10 instead of $30. The fix is `line[\"price\"] * line[\"qty\"]`. Want me to make it?"
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.5,
+     "cost": 0.017478,
+     "answer": "`load_config(path)`, at `shop/settings.py:6`. It reads the JSON file at `path` and merges it over `DEFAULTS`, so values in the file win.\n\nNothing else in the repo calls it at the moment."
+    },
+    {
+     "kind": "code",
+     "prompt": "The cart total is wrong when a quantity is above 1. Fix it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 9.6,
+     "cost": 0.053964,
+     "answer": "Fixed: `total()` now multiplies each price by its quantity (`shop/cart.py:12`).\n\nI added `test_total_multiplies_price_by_quantity` in `tests/test_cart.py`, which checks a mixed-quantity cart with and without a discount code. Both tests in the suite pass. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.6,
+     "cost": 0.006919,
+     "answer": "`git log -5 --oneline`\n\nDrop `--oneline` to see full messages, authors and dates."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.2,
+     "cost": 0.008034,
+     "answer": "Two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, in `invoice_line()`\n\nIt's defined in `shop/discounts.py:4`. If an amount from `cart.total(code)` is passed to `invoice_line` with the same code, the discount would be applied twice; nothing in the repo does that today."
+    },
+    {
+     "kind": "code",
+     "prompt": "Discount codes should ignore case and surrounding spaces. Change it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 9.1,
+     "cost": 0.048989,
+     "answer": "Discount codes now ignore case and surrounding spaces, so `\"  Welcome10 \"` works like `WELCOME10`. The change is in `apply_discount` (`shop/discounts.py:5`), so it covers both the cart and invoices.\n\nI added `tests/test_discounts.py` with two tests: one for the case and space variants, which failed before the change, and one confirming that missing or unknown codes still give no discount. All 4 tests in the suite pass. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.6,
+     "cost": 0.007721,
+     "answer": "\"Tu pedido ha sido enviado\", or more formally, \"Su pedido ha sido enviado\"."
+    },
+    {
+     "kind": "code",
+     "prompt": "load_config crashes when the file does not exist. Return the defaults instead, and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 8.2,
+     "cost": 0.043962,
+     "answer": "`load_config` now returns the defaults when the file doesn't exist (`shop/settings.py:10`). It returns a copy, so changing the result won't alter `DEFAULTS`. Other problems, such as invalid JSON or a permissions error, still raise an error.\n\nI added `tests/test_settings.py` with two tests: one for the missing file, and one checking that values in an existing file still override the defaults. All 6 tests in the suite pass. Nothing is committed yet."
+    },
+    {
+     "kind": "question",
+     "prompt": "Summarize what changed in this session, in three bullets.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.8,
+     "cost": 0.011248,
+     "answer": "- **Cart total:** `Cart.total()` now multiplies price by quantity (`shop/cart.py`), with a new test in `tests/test_cart.py`.\n- **Discount codes:** `apply_discount` now ignores case and surrounding spaces (`shop/discounts.py`), with two tests in the new `tests/test_discounts.py`.\n- **Config loading:** `load_config` now returns a copy of the defaults when the file doesn't exist (`shop/settings.py`), with two tests in the new `tests/test_settings.py`.\n\nAll 6 tests pass, and nothing is committed yet."
+    }
+   ]
+  },
+  {
+   "scenario": "mixed",
+   "arm": "opus",
+   "run": 3,
+   "cost": 0.3097501999999999,
+   "seconds": 40.4,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-opus-5-5": {
+     "inputTokens": 54,
+     "outputTokens": 3408,
+     "thinkingTokens": 15,
+     "cacheReadInputTokens": 440351,
+     "cacheCreationInputTokens": 19163,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 19163,
+     "webSearchRequests": 0,
+     "costUSD": 0.3097501999999999,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.8,
+     "cost": 0.112389,
+     "answer": "HTTP 409 Conflict means the server understood the request but can't complete it because it conflicts with the resource's current state, such as a duplicate entry or an edit based on an outdated version."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.3,
+     "cost": 0.016077,
+     "answer": "It defines a `Cart` class: `add()` stores items (name, price, quantity), and `total()` sums the prices and applies an optional discount code through `apply_discount`.\n\nThere's a likely bug at `shop/cart.py:12`: `total()` ignores `qty`, so 3 × $10 comes to $10 instead of $30. The fix is `line[\"price\"] * line[\"qty\"]`. Want me to apply it?"
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.4,
+     "cost": 0.017075,
+     "answer": "`load_config(path)`, at `shop/settings.py:6`. It reads a JSON file and merges it over `DEFAULTS`, so values in the file win."
+    },
+    {
+     "kind": "code",
+     "prompt": "The cart total is wrong when a quantity is above 1. Fix it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 9.4,
+     "cost": 0.052259,
+     "answer": "Fixed: `total()` now multiplies each price by its quantity (`shop/cart.py:12`).\n\nI added a test in `tests/test_cart.py` covering a quantity of 3, mixed items, and a discount code on top. Both tests in the suite pass. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.4,
+     "cost": 0.006629,
+     "answer": "`git log -5`, or `git log --oneline -5` for one line per commit."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.1,
+     "cost": 0.007697,
+     "answer": "Two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, in `invoice_line()`\n\nIt's defined at `shop/discounts.py:4`. If you pass a cart total that already has a code applied to `invoice_line()` with the same code, the discount is applied twice."
+    },
+    {
+     "kind": "code",
+     "prompt": "Discount codes should ignore case and surrounding spaces. Change it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 6.8,
+     "cost": 0.033467,
+     "answer": "Discount codes now ignore case and surrounding spaces, so `\"  Welcome10 \"` works like `WELCOME10`. The change is in `apply_discount` (`shop/discounts.py:5`), so it covers both carts and invoices.\n\nI added `tests/test_discounts.py`, which tests those variants and checks that missing, blank or unknown codes still give no discount. All 4 tests pass. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.5,
+     "cost": 0.007501,
+     "answer": "\"Tu pedido ha sido enviado\", or \"Su pedido ha sido enviado\" if you want to be formal."
+    },
+    {
+     "kind": "code",
+     "prompt": "load_config crashes when the file does not exist. Return the defaults instead, and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 8.1,
+     "cost": 0.04582,
+     "answer": "`load_config` now returns a copy of the defaults when the file doesn't exist (`shop/settings.py:6`). Other problems, such as invalid JSON or an unreadable file, still raise an error so they don't go unnoticed.\n\nI added `tests/test_settings.py`, which covers the missing file and checks that values in an existing file still override the defaults. All 6 tests pass. Nothing is committed yet."
+    },
+    {
+     "kind": "question",
+     "prompt": "Summarize what changed in this session, in three bullets.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.6,
+     "cost": 0.010835,
+     "answer": "- **Cart total:** `Cart.total()` now multiplies price by quantity (`shop/cart.py`), with a new test in `tests/test_cart.py`.\n- **Discount codes:** `apply_discount` ignores case and surrounding spaces (`shop/discounts.py`), with tests in the new `tests/test_discounts.py`.\n- **Config loading:** `load_config` returns the defaults when the file doesn't exist (`shop/settings.py`), with tests in the new `tests/test_settings.py`.\n\nAll 6 tests pass, and nothing is committed yet."
+    }
+   ]
+  },
+  {
+   "scenario": "mixed",
+   "arm": "opus",
+   "run": 4,
+   "cost": 0.3419302,
+   "seconds": 46.3,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-opus-5-5": {
+     "inputTokens": 58,
+     "outputTokens": 4023,
+     "thinkingTokens": 66,
+     "cacheReadInputTokens": 498351,
+     "cacheCreationInputTokens": 20196,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 20196,
+     "webSearchRequests": 0,
+     "costUSD": 0.3419302,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.8,
+     "cost": 0.112357,
+     "answer": "HTTP 409 Conflict means the server understood the request but couldn't complete it because it conflicts with the resource's current state, such as creating a duplicate record or updating an outdated version."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.4,
+     "cost": 0.01642,
+     "answer": "`shop/cart.py` defines a `Cart` class: `add()` stores items (name, price, quantity), and `total()` sums the prices and applies an optional discount code through `apply_discount`.\n\nThere's a likely bug at `shop/cart.py:12`: `total()` ignores `qty`, so 3 items at $10 come to $10, not $30. The fix is `line[\"price\"] * line[\"qty\"]`, unless `price` is meant to be the line total. Want me to make that change?"
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.8,
+     "cost": 0.017641,
+     "answer": "`load_config(path)`, at `shop/settings.py:6`. It reads the JSON file at `path` and merges it over `DEFAULTS`, so values in the file win.\n\nNothing else in the repo calls it by name at the moment."
+    },
+    {
+     "kind": "code",
+     "prompt": "The cart total is wrong when a quantity is above 1. Fix it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 10.9,
+     "cost": 0.059424,
+     "answer": "The cart total now multiplies each price by its quantity (`shop/cart.py:12`), and both tests in the suite pass.\n\nThe new test, `test_total_multiplies_price_by_quantity` in `tests/test_cart.py`, uses a cart with two items, each with a quantity above 1. It checks the total both without a code (34) and with `WELCOME10` (30.6).\n\nI didn't run the new test against the old code. The old code would have returned 12 instead of 34, so the test would have caught the bug.\n\nNothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.4,
+     "cost": 0.007358,
+     "answer": "`git log -5` shows the last 5 commits; add `--oneline` for one line per commit."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.2,
+     "cost": 0.00819,
+     "answer": "`apply_discount` (defined in `shop/discounts.py`) is called from two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, in `invoice_line()`\n\nIf a caller passes an already discounted `cart.total(code)` to `invoice_line` with the same code, the discount is applied twice. Nothing in the repo does that now."
+    },
+    {
+     "kind": "code",
+     "prompt": "Discount codes should ignore case and surrounding spaces. Change it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 9.7,
+     "cost": 0.050852,
+     "answer": "Discount codes now ignore case and surrounding spaces, so `\"  Welcome10 \"` works like `WELCOME10`. The change is in `apply_discount` (`shop/discounts.py:5`), so it covers both carts and invoices.\n\nI added `tests/test_discounts.py` with two tests:\n- **Matching:** different casing and extra spaces still give the discount. This failed before the fix and passes now.\n- **No discount:** a missing, blank or unknown code leaves the price unchanged. A space inside the code (`WELCOME 10`) still counts as unknown.\n\nAll 4 tests pass. Nothing is committed yet.\n\nNew codes added to `CODES` must be uppercase, or they will never match."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.6,
+     "cost": 0.008387,
+     "answer": "\"Tu pedido ha sido enviado\", or \"Su pedido ha sido enviado\" if you want the formal version."
+    },
+    {
+     "kind": "code",
+     "prompt": "load_config crashes when the file does not exist. Return the defaults instead, and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 8.9,
+     "cost": 0.049693,
+     "answer": "`load_config` now returns a copy of the defaults when the file doesn't exist (`shop/settings.py:6`). Other problems, such as invalid JSON or a file it isn't allowed to read, still raise an error.\n\nI added `tests/test_settings.py` with two tests:\n- **Missing file:** returns the defaults. This crashed before the fix and passes now.\n- **Existing file:** its values still override the defaults.\n\nAll 6 tests pass. Nothing is committed yet.\n\nA mistyped path will now silently give you the defaults too, with no warning."
+    },
+    {
+     "kind": "question",
+     "prompt": "Summarize what changed in this session, in three bullets.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.6,
+     "cost": 0.011608,
+     "answer": "- **Cart total:** `Cart.total()` now multiplies each price by its quantity (`shop/cart.py`), with a new test in `tests/test_cart.py`.\n- **Discount codes:** `apply_discount` now ignores case and surrounding spaces (`shop/discounts.py`), with two tests in the new `tests/test_discounts.py`.\n- **Config loading:** `load_config` now returns a copy of the defaults when the file doesn't exist (`shop/settings.py`), with two tests in the new `tests/test_settings.py`.\n\nAll 6 tests pass, and nothing is committed yet."
+    }
+   ]
+  },
+  {
+   "scenario": "mixed",
+   "arm": "opus",
+   "run": 5,
+   "cost": 0.3196656,
+   "seconds": 41.6,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-opus-5-5": {
+     "inputTokens": 56,
+     "outputTokens": 3561,
+     "thinkingTokens": 44,
+     "cacheReadInputTokens": 469148,
+     "cacheCreationInputTokens": 19299,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 19299,
+     "webSearchRequests": 0,
+     "costUSD": 0.3196656,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.7,
+     "cost": 0.112417,
+     "answer": "HTTP 409 Conflict means the server understood the request but couldn't complete it because it conflicts with the resource's current state, such as a duplicate record or an edit based on an outdated version."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.4,
+     "cost": 0.016038,
+     "answer": "`shop/cart.py` defines a `Cart` class: `add()` stores items (name, price, quantity), and `total()` sums the prices and applies an optional discount code through `apply_discount`.\n\nThere's a likely bug on line 12: `total()` ignores `qty`, so 3 items at $10 come to $10 instead of $30. The fix is `line[\"price\"] * line[\"qty\"]`. Want me to make it?"
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.6,
+     "cost": 0.016415,
+     "answer": "`load_config(path)`, at `shop/settings.py:6`. It opens whatever path the caller passes in, and nothing else in the repo currently calls it."
+    },
+    {
+     "kind": "code",
+     "prompt": "The cart total is wrong when a quantity is above 1. Fix it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 6.4,
+     "cost": 0.038098,
+     "answer": "Fixed: `total()` now multiplies each price by its quantity (`shop/cart.py:12`).\n\nI added a test in `tests/test_cart.py` with a mixed cart (3 mugs at 10 plus 1 pen at 2), checking the total is 32, or 28.8 with the `WELCOME10` code. Both tests in the suite pass. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.2,
+     "cost": 0.006826,
+     "answer": "`git log -5`, or `git log --oneline -5` for one line per commit."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.6,
+     "cost": 0.006892,
+     "answer": "Two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, in `invoice_line()`\n\nIt's defined in `shop/discounts.py:4`."
+    },
+    {
+     "kind": "code",
+     "prompt": "Discount codes should ignore case and surrounding spaces. Change it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 6.1,
+     "cost": 0.031022,
+     "answer": "Discount codes now ignore case and surrounding spaces, so `\"  Welcome10 \"` works like `WELCOME10`. The change is in `apply_discount` (`shop/discounts.py:5`), so it covers both the cart and invoices.\n\nI added `tests/test_discounts.py`, which checks the code variants and that missing or unknown codes still give no discount. All 4 tests pass. Nothing is committed yet.\n\nNew codes added to `CODES` must be uppercase, or they'll never match."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.5,
+     "cost": 0.007527,
+     "answer": "\"Tu pedido ha sido enviado\", or more formally, \"Su pedido ha sido enviado\"."
+    },
+    {
+     "kind": "code",
+     "prompt": "load_config crashes when the file does not exist. Return the defaults instead, and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 13.5,
+     "cost": 0.073504,
+     "answer": "`load_config` now returns a copy of the defaults when the file doesn't exist (`shop/settings.py:6`). Other problems, such as invalid JSON or a permissions error, still raise, so a broken config doesn't go unnoticed.\n\nI added `tests/test_settings.py`, which covers the missing file and checks that values in an existing file still override the defaults. All 6 tests pass. Nothing is committed yet."
+    },
+    {
+     "kind": "question",
+     "prompt": "Summarize what changed in this session, in three bullets.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.6,
+     "cost": 0.010926,
+     "answer": "- **Cart total:** `Cart.total()` now multiplies price by quantity (`shop/cart.py`), with a new test in `tests/test_cart.py`.\n- **Discount codes:** `apply_discount` now ignores case and surrounding spaces (`shop/discounts.py`), with tests in the new `tests/test_discounts.py`.\n- **Config loading:** `load_config` now returns the defaults when the file doesn't exist (`shop/settings.py`), with tests in the new `tests/test_settings.py`.\n\nAll 6 tests pass, and nothing is committed yet."
+    }
+   ]
+  },
+  {
+   "scenario": "mixed",
+   "arm": "auto",
+   "run": 1,
+   "cost": 0.3465382,
+   "seconds": 49.6,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 2463,
+     "outputTokens": 244,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 72300,
+     "cacheCreationInputTokens": 28403,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 28403,
+     "webSearchRequests": 0,
+     "costUSD": 0.006771900000000001,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+     "inputTokens": 24,
+     "outputTokens": 840,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 180571,
+     "cacheCreationInputTokens": 18651,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 18651,
+     "webSearchRequests": 0,
+     "costUSD": 0.10110910000000002,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-sonnet-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+     "inputTokens": 24,
+     "outputTokens": 2383,
+     "thinkingTokens": 11,
+     "cacheReadInputTokens": 214066,
+     "cacheCreationInputTokens": 18511,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 18511,
+     "webSearchRequests": 0,
+     "costUSD": 0.2386572,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 3.5,
+     "cost": 0.002882,
+     "answer": "HTTP 409 Conflict means the request could not be completed because it conflicts with the current state of the target resource, such as an edit collision or a duplicate creation attempt."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.0,
+     "cost": 0.060892,
+     "answer": "`shop/cart.py` defines a `Cart` class that holds line items (name, price, qty) and computes a total with an optional discount code through `apply_discount`.\n\n`total()` sums only `price` and ignores `qty`, so a line with quantity 3 counts once. That looks like a bug."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.7,
+     "cost": 0.007654,
+     "answer": "`load_config(path)` in `shop/settings.py:6` reads the config file. It opens `path`, parses it as JSON, and merges the result over `DEFAULTS`."
+    },
+    {
+     "kind": "code",
+     "prompt": "The cart total is wrong when a quantity is above 1. Fix it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 8.9,
+     "cost": 0.157669,
+     "answer": "The cart total now multiplies each price by its quantity (`shop/cart.py:12`).\n\nI added `test_total_multiplies_price_by_quantity` in `tests/test_cart.py`. It checks a cart with mixed quantities, with and without a discount code. Both tests in the suite pass. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 3.1,
+     "cost": 0.003097,
+     "answer": "The command is `git log -5 --oneline`. This repo has only one commit, `361cb2a start`, so that's all it shows."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 5.3,
+     "cost": 0.018804,
+     "answer": "`apply_discount` is called from two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, in `invoice_line()`\n\nIt's defined in `shop/discounts.py:4`."
+    },
+    {
+     "kind": "code",
+     "prompt": "Discount codes should ignore case and surrounding spaces. Change it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 7.1,
+     "cost": 0.036623,
+     "answer": "Discount codes now ignore case and surrounding spaces, so `\"  Welcome10 \"` works like `\"WELCOME10\"`. The change is in `apply_discount` (`shop/discounts.py:5`), so it covers both the cart and invoices.\n\nI added `tests/test_discounts.py`, which checks those variants and confirms that missing or unknown codes still give no discount. All 4 tests pass. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.3,
+     "cost": 0.000611,
+     "answer": "\"Tu pedido ha sido enviado.\" Also common: \"Tu pedido ya fue enviado\" or, in Latin America, \"Tu pedido fue despachado.\""
+    },
+    {
+     "kind": "code",
+     "prompt": "load_config crashes when the file does not exist. Return the defaults instead, and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 8.6,
+     "cost": 0.044445,
+     "answer": "`load_config` now returns a copy of the defaults when the file doesn't exist (`shop/settings.py:7`). Other problems, such as invalid JSON or a permissions error, still raise, so a broken config isn't silently ignored.\n\nI added `tests/test_settings.py`, which covers the missing file and checks that values in an existing file still override the defaults. All 6 tests pass. Nothing is committed yet."
+    },
+    {
+     "kind": "question",
+     "prompt": "Summarize what changed in this session, in three bullets.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.1,
+     "cost": 0.013861,
+     "answer": "- **Cart total:** `shop/cart.py` now multiplies price by quantity. The test is in `tests/test_cart.py`.\n- **Discount codes:** `shop/discounts.py` now ignores case and surrounding spaces in codes, and treats a missing code as no discount. The new tests are in `tests/test_discounts.py`.\n- **Config loading:** `load_config` in `shop/settings.py` returns a copy of the defaults when the file is missing. The new tests are in `tests/test_settings.py`.\n\nAll 6 tests pass, and nothing is committed yet."
+    }
+   ]
+  },
+  {
+   "scenario": "mixed",
+   "arm": "auto",
+   "run": 2,
+   "cost": 0.3642872,
+   "seconds": 49.6,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 2461,
+     "outputTokens": 171,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 47170,
+     "cacheCreationInputTokens": 28655,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 28655,
+     "webSearchRequests": 0,
+     "costUSD": 0.0065343000000000016,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+     "inputTokens": 20,
+     "outputTokens": 636,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 129243,
+     "cacheCreationInputTokens": 18864,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 18864,
+     "webSearchRequests": 0,
+     "costUSD": 0.0947803,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-sonnet-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+     "inputTokens": 30,
+     "outputTokens": 2693,
+     "thinkingTokens": 12,
+     "cacheReadInputTokens": 295803,
+     "cacheCreationInputTokens": 18729,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 18729,
+     "webSearchRequests": 0,
+     "costUSD": 0.2629726,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.7,
+     "cost": 0.00288,
+     "answer": "HTTP 409 Conflict means the request could not be completed because it conflicts with the current state of the target resource, such as an edit collision or a duplicate create."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.9,
+     "cost": 0.060906,
+     "answer": "`shop/cart.py` defines a `Cart` class that holds line items (name, price, qty) and computes a total, with an optional discount code applied through `apply_discount`.\n\n`total()` sums only `price` and ignores `qty`. A line with quantity 3 is counted once, which is probably a bug."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.0,
+     "cost": 0.007717,
+     "answer": "`load_config(path)` in `shop/settings.py:6` reads the config file. It opens the path, parses it as JSON, and returns the result merged over `DEFAULTS`."
+    },
+    {
+     "kind": "code",
+     "prompt": "The cart total is wrong when a quantity is above 1. Fix it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 7.6,
+     "cost": 0.156904,
+     "answer": "The cart total now multiplies each line's price by its quantity (`shop/cart.py:12`).\n\nI added a test in `tests/test_cart.py` with a quantity of 3 alongside a single item, checked both with and without a discount code. Both tests in the suite pass. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.5,
+     "cost": 0.002844,
+     "answer": "`git log -5`\n\nFor a one-line-per-commit view, use `git log --oneline -5`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 2.7,
+     "cost": 0.010279,
+     "answer": "`apply_discount` is called in two places:\n\n- `shop/cart.py:13`, inside `Cart.total`\n- `shop/invoice.py:5`, inside `invoice_line`\n\nIt is defined in `shop/discounts.py`."
+    },
+    {
+     "kind": "code",
+     "prompt": "Discount codes should ignore case and surrounding spaces. Change it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 11.1,
+     "cost": 0.056125,
+     "answer": "Discount codes now ignore case and surrounding spaces, so `\"  Welcome10 \"` works the same as `\"WELCOME10\"`. The change is in `apply_discount` (`shop/discounts.py:5`), so it covers both the cart and invoices.\n\nI added `tests/test_discounts.py`, which checks those variants and confirms that missing or unknown codes still give no discount. All 4 tests pass, and nothing is committed yet.\n\nRunning the tests left `__pycache__` folders showing as untracked, because the repo has no `.gitignore` for them. Leave them out when you commit."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.6,
+     "cost": 0.000629,
+     "answer": "\"Tu pedido ha sido enviado.\" Use \"Tu pedido ya fue enviado\" if you want it to sound a little more natural in everyday speech."
+    },
+    {
+     "kind": "code",
+     "prompt": "load_config crashes when the file does not exist. Return the defaults instead, and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 9.2,
+     "cost": 0.050023,
+     "answer": "`load_config` now returns a copy of the defaults when the file doesn't exist (`shop/settings.py:6`). Other problems, such as invalid JSON or a permissions error, still raise, so a broken config won't go unnoticed.\n\nI added `tests/test_settings.py`, which covers the missing file and also checks that values in an existing file override the defaults. All 6 tests pass, and nothing is committed yet."
+    },
+    {
+     "kind": "question",
+     "prompt": "Summarize what changed in this session, in three bullets.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.3,
+     "cost": 0.01598,
+     "answer": "- **Cart total fix:** `Cart.total` now multiplies price by quantity (`shop/cart.py`). The new test is in `tests/test_cart.py`.\n- **Discount codes:** `apply_discount` ignores case and surrounding spaces, and treats a missing code as no discount (`shop/discounts.py`). The new tests are in `tests/test_discounts.py`.\n- **Config fallback:** `load_config` returns a copy of the defaults when the file is missing (`shop/settings.py`). The new tests are in `tests/test_settings.py`.\n\nAll 6 tests pass, and nothing is committed yet."
+    }
+   ]
+  },
+  {
+   "scenario": "mixed",
+   "arm": "auto",
+   "run": 3,
+   "cost": 0.36514533,
+   "seconds": 52.9,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 2457,
+     "outputTokens": 176,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 21073,
+     "cacheCreationInputTokens": 29548,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 29548,
+     "webSearchRequests": 0,
+     "costUSD": 0.006454030000000001,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+     "inputTokens": 26,
+     "outputTokens": 876,
+     "thinkingTokens": 68,
+     "cacheReadInputTokens": 181779,
+     "cacheCreationInputTokens": 19354,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 19354,
+     "webSearchRequests": 0,
+     "costUSD": 0.1044059,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-sonnet-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+     "inputTokens": 24,
+     "outputTokens": 2841,
+     "thinkingTokens": 54,
+     "cacheReadInputTokens": 217927,
+     "cacheCreationInputTokens": 19223,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 19223,
+     "webSearchRequests": 0,
+     "costUSD": 0.2542854,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.7,
+     "cost": 0.002882,
+     "answer": "HTTP 409 Conflict means the request could not be completed because it conflicts with the current state of the target resource, such as an edit against an outdated version or a duplicate creation."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.7,
+     "cost": 0.061274,
+     "answer": "`shop/cart.py` defines a `Cart` class that holds line items. `add()` appends an item with its name, price and quantity. `total()` sums the prices and passes the sum to `apply_discount` with an optional discount code.\n\n`total()` ignores `qty`. It sums only `price`, so an item added with a quantity above 1 is undercounted. It should probably sum `line[\"price\"] * line[\"qty\"]`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.2,
+     "cost": 0.008233,
+     "answer": "`load_config(path)` in `shop/settings.py:6` reads the config file. It opens the file at `path`, and it's the only place in the repo that opens a file."
+    },
+    {
+     "kind": "code",
+     "prompt": "The cart total is wrong when a quantity is above 1. Fix it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 10.8,
+     "cost": 0.166862,
+     "answer": "The cart total now multiplies each item's price by its quantity (`shop/cart.py:12`). Both tests pass.\n\nThe new test, `test_total_multiplies_price_by_quantity` in `tests/test_cart.py`, checks a cart with 3 mugs at 10 and 1 pen at 2. It expects 32, or 28.8 with the `WELCOME10` code.\n\nI haven't committed the changes."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 2.6,
+     "cost": 0.010729,
+     "answer": "`git log -5` shows the last 5 commits. Add `--oneline` (`git log -5 --oneline`) for a compact view."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.1,
+     "cost": 0.009031,
+     "answer": "`apply_discount` is called from two places:\n\n- `shop/cart.py:13`, in `Cart.total()`.\n- `shop/invoice.py:5`, in `invoice_line()`.\n\nIt's defined in `shop/discounts.py:4`."
+    },
+    {
+     "kind": "code",
+     "prompt": "Discount codes should ignore case and surrounding spaces. Change it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 8.8,
+     "cost": 0.041234,
+     "answer": "Discount codes now ignore case and surrounding spaces, so `\" welcome10 \"` works the same as `WELCOME10`. The change is in `apply_discount` (`shop/discounts.py:5`), so it covers both cart totals and invoice lines. All 4 tests pass.\n\nI added two tests in the new `tests/test_discounts.py`:\n- **Matching:** mixed-case and space-padded versions of a code all give the discount.\n- **No discount:** a missing, blank or unknown code leaves the amount unchanged.\n\nNew entries in `CODES` must be uppercase, or they will never match. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.8,
+     "cost": 0.003364,
+     "answer": "\"Tu pedido ha sido enviado.\" is the most common phrasing for an order-shipped message. \"Tu pedido ya fue enviado\" also works, and \"Tu pedido está en camino\" (your order is on its way) is a friendly alternative for customer emails."
+    },
+    {
+     "kind": "code",
+     "prompt": "load_config crashes when the file does not exist. Return the defaults instead, and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 9.1,
+     "cost": 0.046271,
+     "answer": "`load_config` now returns the defaults when the file doesn't exist (`shop/settings.py:10`). All 6 tests pass.\n\nIt returns a copy, so changing the result won't alter `DEFAULTS`. Other problems, such as invalid JSON or a permissions error, still raise an exception so a broken config doesn't go unnoticed.\n\nI added two tests in the new `tests/test_settings.py`: one for the missing file, and one checking that values in an existing file still override the defaults. Nothing is committed yet."
+    },
+    {
+     "kind": "question",
+     "prompt": "Summarize what changed in this session, in three bullets.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.1,
+     "cost": 0.015267,
+     "answer": "- **Cart:** `Cart.total()` now multiplies price by quantity (`shop/cart.py`), with a new test in `tests/test_cart.py`.\n- **Discounts:** `apply_discount` ignores case and surrounding spaces in codes (`shop/discounts.py`), with new tests in `tests/test_discounts.py`.\n- **Config:** `load_config` returns a copy of the defaults when the file is missing (`shop/settings.py`), with new tests in `tests/test_settings.py`.\n\nAll 6 tests pass, and nothing is committed yet."
+    }
+   ]
+  },
+  {
+   "scenario": "mixed",
+   "arm": "auto",
+   "run": 4,
+   "cost": 0.34928019,
+   "seconds": 50.5,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 2461,
+     "outputTokens": 196,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 46999,
+     "cacheCreationInputTokens": 28406,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 28406,
+     "webSearchRequests": 0,
+     "costUSD": 0.006495290000000002,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+     "inputTokens": 24,
+     "outputTokens": 930,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 180587,
+     "cacheCreationInputTokens": 18654,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 18654,
+     "webSearchRequests": 0,
+     "costUSD": 0.1020227,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-sonnet-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+     "inputTokens": 24,
+     "outputTokens": 2481,
+     "thinkingTokens": 18,
+     "cacheReadInputTokens": 214151,
+     "cacheCreationInputTokens": 18527,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 18527,
+     "webSearchRequests": 0,
+     "costUSD": 0.2407622,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.7,
+     "cost": 0.002884,
+     "answer": "HTTP 409 Conflict means the request could not be completed because it conflicts with the current state of the target resource, such as an edit based on an outdated version or an attempt to create something that already exists."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.7,
+     "cost": 0.061225,
+     "answer": "`shop/cart.py` defines a `Cart` class that stores line items (name, price, qty) through `add()`. `total(code=None)` sums the line prices and passes the sum to `apply_discount` from `shop.discounts`, along with an optional discount code.\n\n`total()` ignores `qty` and sums only `price`. A line added with `qty=3` is counted once, which is probably a bug."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.9,
+     "cost": 0.007872,
+     "answer": "`load_config(path)` in `shop/settings.py:6` reads the config file. It loads the file as JSON and merges it over `DEFAULTS`, so values in the file override the defaults."
+    },
+    {
+     "kind": "code",
+     "prompt": "The cart total is wrong when a quantity is above 1. Fix it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 9.5,
+     "cost": 0.159463,
+     "answer": "The cart total now multiplies each line's price by its quantity (`shop/cart.py:12`).\n\nI added `test_total_multiplies_price_by_quantity` in `tests/test_cart.py`. It checks a mixed cart (3 × 10 + 1 × 2 = 32) and the same cart with `WELCOME10` applied (28.8). Both tests in the suite pass.\n\nNothing is committed. Running the tests also left untracked `__pycache__/` folders, and the repo has no `.gitignore`, so you may want to add one."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.4,
+     "cost": 0.002811,
+     "answer": "`git log -5`\n\nIf you want a one-line-per-commit view, use `git log --oneline -5`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 5.3,
+     "cost": 0.018784,
+     "answer": "`apply_discount` is called from two places:\n\n- `shop/cart.py:13`, in `Cart.total()`.\n- `shop/invoice.py:5`, where it formats the invoice line as `\"{label}: {amount:.2f} EUR\"`.\n\nIt's defined in `shop/discounts.py:4`."
+    },
+    {
+     "kind": "code",
+     "prompt": "Discount codes should ignore case and surrounding spaces. Change it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 7.4,
+     "cost": 0.036997,
+     "answer": "Discount codes now ignore case and surrounding spaces, so `\"  Welcome10 \"` works the same as `\"WELCOME10\"`. The change is in `apply_discount` (`shop/discounts.py:5`), so it covers both the cart and invoices.\n\nI added `tests/test_discounts.py`, which checks the case and spacing variants, and that missing, blank or unknown codes still give no discount. All 4 tests pass. Nothing is committed yet."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.6,
+     "cost": 0.000618,
+     "answer": "\"Tu pedido ha sido enviado.\" Shipping for a store context is also common as \"Tu pedido ha sido despachado\" or \"Tu pedido está en camino\" (\"your order is on its way\")."
+    },
+    {
+     "kind": "code",
+     "prompt": "load_config crashes when the file does not exist. Return the defaults instead, and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 8.6,
+     "cost": 0.044383,
+     "answer": "`load_config` now returns a copy of the defaults when the file doesn't exist (`shop/settings.py:10`). Other problems, such as invalid JSON or a permissions error, still raise, so a broken config won't go unnoticed.\n\nI added `tests/test_settings.py`, which covers the missing file and also checks that file values override the defaults. All 6 tests pass. Nothing is committed yet."
+    },
+    {
+     "kind": "question",
+     "prompt": "Summarize what changed in this session, in three bullets.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.4,
+     "cost": 0.014245,
+     "answer": "- **Cart total:** `Cart.total()` now multiplies price by quantity (`shop/cart.py`), with a new test in `tests/test_cart.py`.\n- **Discount codes:** `apply_discount` ignores case and surrounding spaces, and `None` or blank codes give no discount (`shop/discounts.py`). The new tests are in `tests/test_discounts.py`.\n- **Config loading:** `load_config` returns a copy of the defaults when the file is missing (`shop/settings.py`), with tests in `tests/test_settings.py`.\n\nAll 6 tests pass. Nothing is committed, and there are untracked `__pycache__/` folders."
+    }
+   ]
+  },
+  {
+   "scenario": "mixed",
+   "arm": "auto",
+   "run": 5,
+   "cost": 0.33594747999999997,
+   "seconds": 47.4,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 2461,
+     "outputTokens": 183,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 47148,
+     "cacheCreationInputTokens": 28311,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 28311,
+     "webSearchRequests": 0,
+     "costUSD": 0.006471280000000002,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+     "inputTokens": 24,
+     "outputTokens": 827,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 178884,
+     "cacheCreationInputTokens": 18381,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 18381,
+     "webSearchRequests": 0,
+     "costUSD": 0.0997304,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-sonnet-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+     "inputTokens": 22,
+     "outputTokens": 2301,
+     "thinkingTokens": 20,
+     "cacheReadInputTokens": 187549,
+     "cacheCreationInputTokens": 18266,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 18266,
+     "webSearchRequests": 0,
+     "costUSD": 0.22974580000000003,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.7,
+     "cost": 0.00288,
+     "answer": "HTTP 409 Conflict means the request couldn't be completed because it conflicts with the current state of the target resource, such as an edit collision or a duplicate that already exists."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.1,
+     "cost": 0.060998,
+     "answer": "`shop/cart.py` defines a `Cart` class that holds a list of line items. `add()` appends a name, price and quantity. `total()` sums the prices and then applies an optional discount code through `apply_discount`.\n\n`total()` ignores `qty`. It sums only `price`, so a line with quantity 3 counts once. That looks like a bug."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.9,
+     "cost": 0.011802,
+     "answer": "`load_config(path)` at `shop/settings.py:6` reads the config file. It opens the file at `path` and parses it as JSON. It then merges the result over `DEFAULTS` (`currency` and `free_shipping_from`), so values in the file override the defaults.\n\nNothing else in the repo calls it."
+    },
+    {
+     "kind": "code",
+     "prompt": "The cart total is wrong when a quantity is above 1. Fix it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 9.0,
+     "cost": 0.159308,
+     "answer": "The cart total now multiplies each line's price by its quantity (`shop/cart.py:12`).\n\nI added a test in `tests/test_cart.py` with a quantity-3 line plus a single item, checking the total with and without a discount code. Both tests in the file pass. Nothing is committed."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.3,
+     "cost": 0.002839,
+     "answer": "`git log -5`\n\nFor a one-line view, use `git log --oneline -5`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.9,
+     "cost": 0.013926,
+     "answer": "It has two callers:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, in the function that formats an invoice line\n\nIt's defined in `shop/discounts.py:4`."
+    },
+    {
+     "kind": "code",
+     "prompt": "Discount codes should ignore case and surrounding spaces. Change it and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 7.0,
+     "cost": 0.034535,
+     "answer": "Discount codes now ignore case and surrounding spaces, so `\"  Welcome10 \"` works like `\"WELCOME10\"`. The change is in `apply_discount` (`shop/discounts.py:5`), so it covers both the cart and invoices.\n\nI added `tests/test_discounts.py`, which checks those variants and confirms that missing, blank or unknown codes still give no discount. All 4 tests pass. Nothing is committed."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.4,
+     "cost": 0.00057,
+     "answer": "\"Tu pedido ha sido enviado.\" Or, more casually, \"Tu pedido ya salió.\" (The second is what you'd say to a customer on a shopping site if you want it friendlier.)"
+    },
+    {
+     "kind": "code",
+     "prompt": "load_config crashes when the file does not exist. Return the defaults instead, and add a test.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 7.7,
+     "cost": 0.035983,
+     "answer": "`load_config` now returns a copy of the defaults when the file doesn't exist (`shop/settings.py:7`). Other problems, such as invalid JSON or a permissions error, still raise as before.\n\nI added `tests/test_settings.py`, which covers the missing file and checks that values in an existing file still override the defaults. All 6 tests pass. Nothing is committed."
+    },
+    {
+     "kind": "question",
+     "prompt": "Summarize what changed in this session, in three bullets.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.4,
+     "cost": 0.013107,
+     "answer": "- **Cart totals:** `Cart.total()` now multiplies price by quantity (`shop/cart.py`), with a new test in `tests/test_cart.py`.\n- **Discount codes:** `apply_discount` ignores case and surrounding spaces (`shop/discounts.py`), with tests in the new `tests/test_discounts.py`.\n- **Config loading:** `load_config` returns a copy of the defaults when the file is missing (`shop/settings.py`), with tests in the new `tests/test_settings.py`.\n\nAll 6 tests pass, and nothing is committed."
+    }
+   ]
+  },
+  {
+   "scenario": "questions",
+   "arm": "opus",
+   "run": 1,
+   "cost": 0.2328254,
+   "seconds": 27.0,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-opus-5-5": {
+     "inputTokens": 50,
+     "outputTokens": 1452,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 373767,
+     "cacheCreationInputTokens": 16104,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 16104,
+     "webSearchRequests": 0,
+     "costUSD": 0.2328254,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.8,
+     "cost": 0.112389,
+     "answer": "HTTP 409 Conflict means the server understood your request but couldn't complete it because it conflicts with the current state of the resource, such as creating a duplicate record or updating from an outdated version."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.7,
+     "cost": 0.016288,
+     "answer": "It defines a `Cart` class: `add()` stores items (name, price, quantity), and `total()` sums the prices and applies an optional discount code through `apply_discount`.\n\nThere's a likely bug at `shop/cart.py:12`: `total()` ignores `qty`, so 3 items at $10 come to $10 instead of $30. The fix is `line[\"price\"] * line[\"qty\"]`, unless `price` is meant to be the line total. Want me to fix it?"
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.1,
+     "cost": 0.017095,
+     "answer": "`load_config(path)`, at `shop/settings.py:6`. It reads a JSON file and merges its values over `DEFAULTS`."
+    },
+    {
+     "kind": "quick",
+     "prompt": "What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.6,
+     "cost": 0.005868,
+     "answer": "`git log -5`, or `git log --oneline -5` for one line per commit."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.5,
+     "cost": 0.016094,
+     "answer": "Two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, in the function that formats the invoice line\n\nIt's defined at `shop/discounts.py:4`. No test calls it directly."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which discount codes exist, and how much does each take off?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.8,
+     "cost": 0.015132,
+     "answer": "Two codes, defined at `shop/discounts.py:1`:\n\n- `WELCOME10`: 10% off\n- `VIP25`: 25% off\n\nCodes are case-sensitive, and an unknown code is silently ignored, so the full amount is charged."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.6,
+     "cost": 0.006557,
+     "answer": "\"Tu pedido ha sido enviado\", or \"Su pedido ha sido enviado\" for a formal tone."
+    },
+    {
+     "kind": "question",
+     "prompt": "What are the default settings, and from what amount is shipping free?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.6,
+     "cost": 0.017965,
+     "answer": "Defaults, at `shop/settings.py:3`:\n\n- `currency`: `\"EUR\"`\n- `free_shipping_from`: `50`, so shipping is meant to be free from 50 EUR\n\nNothing uses these settings yet: `load_config` is never called, no code applies the shipping threshold, and `shop/invoice.py:5` hardcodes \"EUR\"."
+    },
+    {
+     "kind": "question",
+     "prompt": "What do the tests cover today?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 4.0,
+     "cost": 0.018773,
+     "answer": "Just one case: a cart with a single item, quantity 1, no discount code (`tests/test_cart.py:7`). It passes.\n\nNot covered:\n\n- Quantities above 1, which is why the `qty` bug in `Cart.total()` goes unnoticed\n- Multiple items and empty carts\n- Discount codes, valid or unknown\n- The invoice line in `shop/invoice.py`\n- `load_config` in `shop/settings.py`"
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What does the acronym VAT stand for?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.3,
+     "cost": 0.006665,
+     "answer": "Value-Added Tax."
+    }
+   ]
+  },
+  {
+   "scenario": "questions",
+   "arm": "opus",
+   "run": 2,
+   "cost": 0.2287224,
+   "seconds": 24.9,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-opus-5-5": {
+     "inputTokens": 50,
+     "outputTokens": 1329,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 373272,
+     "cacheCreationInputTokens": 15911,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 15911,
+     "webSearchRequests": 0,
+     "costUSD": 0.2287224,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.8,
+     "cost": 0.112361,
+     "answer": "HTTP 409 Conflict means the server understood the request but can't complete it because it conflicts with the current state of the resource, such as creating a duplicate record or updating from a stale version."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.9,
+     "cost": 0.016021,
+     "answer": "It defines a `Cart` class: `add()` stores line items (name, price, quantity), and `total()` sums the prices and applies an optional discount code through `apply_discount`.\n\nThere's a likely bug at `shop/cart.py:12`: `total()` ignores `qty`, so 3 items at $10 total $10 instead of $30. The fix is `line[\"price\"] * line[\"qty\"]`. Want me to make it?"
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.3,
+     "cost": 0.017306,
+     "answer": "`load_config(path)`, at `shop/settings.py:6`. It opens the JSON file at `path` and merges its values over `DEFAULTS`."
+    },
+    {
+     "kind": "quick",
+     "prompt": "What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.5,
+     "cost": 0.005899,
+     "answer": "`git log -5`, or `git log --oneline -5` for one line per commit."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.0,
+     "cost": 0.015839,
+     "answer": "Two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, when formatting the invoice line\n\nIt's defined at `shop/discounts.py:4`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which discount codes exist, and how much does each take off?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.9,
+     "cost": 0.015005,
+     "answer": "- `WELCOME10`: 10% off\n- `VIP25`: 25% off\n\nThey're defined at `shop/discounts.py:1`. Codes are case-sensitive, and an unknown code is silently ignored, so the full price is charged."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.5,
+     "cost": 0.006455,
+     "answer": "\"Tu pedido ha sido enviado\", or more formally, \"Su pedido ha sido enviado.\""
+    },
+    {
+     "kind": "question",
+     "prompt": "What are the default settings, and from what amount is shipping free?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.3,
+     "cost": 0.01631,
+     "answer": "The defaults, at `shop/settings.py:3`, are:\n\n- `currency`: `\"EUR\"`\n- `free_shipping_from`: `50`\n\nSo shipping is meant to be free from 50 EUR, unless the config file overrides it. However, nothing in the repo uses `free_shipping_from` yet, so the rule isn't actually applied. The invoice also hardcodes \"EUR\" (`shop/invoice.py:5`) instead of reading `currency`."
+    },
+    {
+     "kind": "question",
+     "prompt": "What do the tests cover today?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.2,
+     "cost": 0.017017,
+     "answer": "Just one case: a cart with a single item, quantity 1 and no discount code, totals correctly (`tests/test_cart.py:7`).\n\nNot covered:\n- Quantities above 1, which is why the `qty` bug in `Cart.total()` goes unnoticed\n- Multiple items or an empty cart\n- Discount codes, valid or unknown\n- Invoice formatting\n- `load_config`"
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What does the acronym VAT stand for?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.5,
+     "cost": 0.006509,
+     "answer": "Value-Added Tax."
+    }
+   ]
+  },
+  {
+   "scenario": "questions",
+   "arm": "opus",
+   "run": 3,
+   "cost": 0.24011920000000003,
+   "seconds": 28.3,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-opus-5-5": {
+     "inputTokens": 50,
+     "outputTokens": 1645,
+     "thinkingTokens": 16,
+     "cacheReadInputTokens": 375456,
+     "cacheCreationInputTokens": 16491,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 16491,
+     "webSearchRequests": 0,
+     "costUSD": 0.24011920000000003,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.9,
+     "cost": 0.112381,
+     "answer": "HTTP 409 Conflict means the server understood the request but couldn't complete it because it conflicts with the resource's current state, such as creating a duplicate record or saving over a newer version."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.2,
+     "cost": 0.016049,
+     "answer": "`shop/cart.py` defines a `Cart` class that stores line items (name, price, quantity) and returns their total, with an optional discount code applied through `apply_discount`.\n\nThere's a likely bug: `total()` on line 12 sums `price` but ignores `qty`, so 3 items at $10 come to $10 instead of $30. The fix is `line[\"price\"] * line[\"qty\"]`. Want me to apply it?"
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.5,
+     "cost": 0.01755,
+     "answer": "`load_config(path)`, at `shop/settings.py:6`. It reads the JSON file at `path` and merges it over `DEFAULTS`, so values in the file win.\n\nNothing else in the repo calls it at the moment."
+    },
+    {
+     "kind": "quick",
+     "prompt": "What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.6,
+     "cost": 0.006088,
+     "answer": "`git log -5`, or `git log --oneline -5` for one line per commit."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.9,
+     "cost": 0.017938,
+     "answer": "Two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, when formatting an invoice line as `label: amount EUR`\n\nIt's defined at `shop/discounts.py:4`. If an invoice line is ever given an amount from `Cart.total(code)` along with the same code, the discount would be applied twice."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which discount codes exist, and how much does each take off?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.8,
+     "cost": 0.015561,
+     "answer": "Two codes, defined at `shop/discounts.py:1`:\n\n- `WELCOME10`: 10% off\n- `VIP25`: 25% off\n\nCodes are case-sensitive, and an unknown code is silently ignored, so the full amount is charged."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.5,
+     "cost": 0.006608,
+     "answer": "\"Tu pedido ha sido enviado\" (informal), or \"Su pedido ha sido enviado\" (formal)."
+    },
+    {
+     "kind": "question",
+     "prompt": "What are the default settings, and from what amount is shipping free?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 4.0,
+     "cost": 0.020291,
+     "answer": "The defaults, at `shop/settings.py:3`:\n\n- `currency`: `\"EUR\"`\n- `free_shipping_from`: `50`\n\nSo shipping is meant to be free from 50 EUR, but nothing in the code uses either setting yet: there's no shipping logic, and `shop/invoice.py:5` hardcodes \"EUR\"."
+    },
+    {
+     "kind": "question",
+     "prompt": "What do the tests cover today?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 4.5,
+     "cost": 0.020574,
+     "answer": "Very little: one test, `test_single_item` in `tests/test_cart.py`, which checks that a cart with one 10 EUR mug totals 10. It passes.\n\nNot covered:\n\n- Quantities above 1, which is why the `qty` bug in `Cart.total()` goes unnoticed\n- Carts that are empty or have several items\n- Discount codes, valid or unknown\n- Invoice formatting (`shop/invoice.py`)\n- Config loading (`shop/settings.py`)\n\nI'd start with a `qty=3` test, since it would fail today and expose the bug."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What does the acronym VAT stand for?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.4,
+     "cost": 0.007077,
+     "answer": "Value-Added Tax."
+    }
+   ]
+  },
+  {
+   "scenario": "questions",
+   "arm": "opus",
+   "run": 4,
+   "cost": 0.23060240000000007,
+   "seconds": 25.9,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-opus-5-5": {
+     "inputTokens": 50,
+     "outputTokens": 1358,
+     "thinkingTokens": 16,
+     "cacheReadInputTokens": 373732,
+     "cacheCreationInputTokens": 16062,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 16062,
+     "webSearchRequests": 0,
+     "costUSD": 0.23060240000000007,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.6,
+     "cost": 0.112349,
+     "answer": "HTTP 409 Conflict means the server understood the request but can't complete it because it conflicts with the resource's current state, such as creating a duplicate record or updating from a stale version."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.5,
+     "cost": 0.016061,
+     "answer": "It defines a `Cart` class: `add()` stores items (name, price, quantity), and `total()` sums the prices and applies an optional discount code through `apply_discount`.\n\nThere's a likely bug at `shop/cart.py:12`: `total()` ignores `qty`, so 3 items at $10 come to $10 instead of $30. The fix is `line[\"price\"] * line[\"qty\"]`. Want me to apply it?"
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.2,
+     "cost": 0.01679,
+     "answer": "`load_config(path)`, at `shop/settings.py:6`. It reads a JSON file and merges it over `DEFAULTS`, so values in the file win.\n\nNothing else in the repo calls it at the moment."
+    },
+    {
+     "kind": "quick",
+     "prompt": "What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.5,
+     "cost": 0.006053,
+     "answer": "`git log -5`, or `git log --oneline -5` for one line per commit."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.2,
+     "cost": 0.015734,
+     "answer": "Two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, in the function that formats the invoice line\n\nIt's defined at `shop/discounts.py:4`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which discount codes exist, and how much does each take off?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 2.9,
+     "cost": 0.015043,
+     "answer": "- `WELCOME10`: 10% off\n- `VIP25`: 25% off\n\nThey're defined at `shop/discounts.py:1`. Codes are case-sensitive, and an unknown code is silently ignored, so the full price is charged."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.5,
+     "cost": 0.006453,
+     "answer": "\"Tu pedido ha sido enviado\", or more formally, \"Su pedido ha sido enviado\"."
+    },
+    {
+     "kind": "question",
+     "prompt": "What are the default settings, and from what amount is shipping free?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.8,
+     "cost": 0.019585,
+     "answer": "The defaults, at `shop/settings.py:3`, are:\n\n- `currency`: `\"EUR\"`\n- `free_shipping_from`: `50`\n\nSo shipping is meant to be free from 50 EUR, but nothing in the code uses that setting yet. `currency` isn't used either: `shop/invoice.py:5` hardcodes \"EUR\"."
+    },
+    {
+     "kind": "question",
+     "prompt": "What do the tests cover today?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.2,
+     "cost": 0.016228,
+     "answer": "Just one case: a cart with a single item, quantity 1 and no discount code, totals correctly (`tests/test_cart.py:7`).\n\nNot covered: quantities above 1 (which is why the `qty` bug goes unnoticed), multiple items, discount codes, the invoice line, and `load_config`."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What does the acronym VAT stand for?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.5,
+     "cost": 0.006305,
+     "answer": "Value-Added Tax."
+    }
+   ]
+  },
+  {
+   "scenario": "questions",
+   "arm": "opus",
+   "run": 5,
+   "cost": 0.23362239999999998,
+   "seconds": 26.2,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-opus-5-5": {
+     "inputTokens": 50,
+     "outputTokens": 1479,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 373772,
+     "cacheCreationInputTokens": 16136,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 16136,
+     "webSearchRequests": 0,
+     "costUSD": 0.23362239999999998,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.8,
+     "cost": 0.112409,
+     "answer": "HTTP 409 Conflict means the server understood the request but couldn't complete it because it conflicts with the current state of the resource, such as creating a duplicate record or updating an outdated version."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.1,
+     "cost": 0.016045,
+     "answer": "It defines a `Cart` class: `add()` stores items (name, price, quantity), and `total()` sums the prices and applies an optional discount code via `apply_discount`.\n\nThere's a likely bug at `shop/cart.py:12`: `total()` ignores `qty`, so 3 items at $10 total $10 instead of $30. The fix is `line[\"price\"] * line[\"qty\"]`. Want me to make it?"
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.2,
+     "cost": 0.016995,
+     "answer": "`load_config(path)`, at `shop/settings.py:6`. It reads a JSON file and merges its values over `DEFAULTS`."
+    },
+    {
+     "kind": "quick",
+     "prompt": "What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.6,
+     "cost": 0.005926,
+     "answer": "`git log -5` (add `--oneline` for a compact one-line-per-commit view)."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.0,
+     "cost": 0.0161,
+     "answer": "Two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, in the function that formats an invoice line as `label: amount EUR`\n\nIt's defined at `shop/discounts.py:4`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which discount codes exist, and how much does each take off?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.0,
+     "cost": 0.015129,
+     "answer": "- `WELCOME10`: 10% off\n- `VIP25`: 25% off\n\nThey're defined at `shop/discounts.py:1`. Codes are case-sensitive, and an unknown code is silently ignored, so the full price is charged."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.5,
+     "cost": 0.006537,
+     "answer": "\"Tu pedido ha sido enviado\" (informal), or \"Su pedido ha sido enviado\" (formal)."
+    },
+    {
+     "kind": "question",
+     "prompt": "What are the default settings, and from what amount is shipping free?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.7,
+     "cost": 0.01855,
+     "answer": "Defaults (`shop/settings.py:3`):\n\n- `currency`: `\"EUR\"`\n- `free_shipping_from`: `50`, so shipping is meant to be free from 50 EUR\n\nNothing uses these yet: no code calls `load_config` or reads `free_shipping_from`, so the free shipping rule isn't actually applied. `shop/invoice.py:5` also hardcodes `EUR` instead of using the setting."
+    },
+    {
+     "kind": "question",
+     "prompt": "What do the tests cover today?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 3.9,
+     "cost": 0.019213,
+     "answer": "Very little: one test, `test_single_item`, which checks that a cart with one 10 EUR mug totals 10. It passes.\n\nNot covered:\n\n- Quantities above 1, which is why the `qty` bug in `shop/cart.py:12` goes unnoticed\n- Multiple items or an empty cart\n- Discount codes, valid or unknown\n- Invoice formatting (`shop/invoice.py`)\n- Config loading (`shop/settings.py`)"
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What does the acronym VAT stand for?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "seconds": 1.4,
+     "cost": 0.006718,
+     "answer": "Value-Added Tax."
+    }
+   ]
+  },
+  {
+   "scenario": "questions",
+   "arm": "auto",
+   "run": 1,
+   "cost": 0.10767531000000002,
+   "seconds": 34.9,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 2423,
+     "outputTokens": 171,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 70151,
+     "cacheCreationInputTokens": 26831,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 26831,
+     "webSearchRequests": 0,
+     "costUSD": 0.006395510000000001,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+     "inputTokens": 36,
+     "outputTokens": 1115,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 275098,
+     "cacheCreationInputTokens": 15637,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 15637,
+     "webSearchRequests": 0,
+     "costUSD": 0.10127980000000002,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.5,
+     "cost": 0.002878,
+     "answer": "HTTP 409 Conflict means the request could not be completed because it conflicts with the current state of the target resource, such as an edit collision or a duplicate create."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.4,
+     "cost": 0.061231,
+     "answer": "`shop/cart.py` defines a `Cart` class that holds a list of line items. `add()` appends an item with its name, price and quantity. `total()` sums the line prices and passes the sum through `apply_discount` with an optional discount code.\n\n`total()` ignores `qty`. It sums only `price`, so a line with a quantity above 1 is undercounted. It probably should sum `line[\"price\"] * line[\"qty\"]`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.9,
+     "cost": 0.007943,
+     "answer": "`load_config(path)` reads the config file. It's at `shop/settings.py:6` and opens the file at `path`."
+    },
+    {
+     "kind": "quick",
+     "prompt": "What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.3,
+     "cost": 0.002524,
+     "answer": "```bash\ngit log -5\n```\n\nFor a one-line view: `git log -5 --oneline`"
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.8,
+     "cost": 0.007713,
+     "answer": "`apply_discount` is called from two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, in the invoice line formatter\n\nIt's defined at `shop/discounts.py:4`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which discount codes exist, and how much does each take off?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.9,
+     "cost": 0.00767,
+     "answer": "Two codes exist, defined in `shop/discounts.py:1`:\n\n- `WELCOME10` takes 10% off.\n- `VIP25` takes 25% off.\n\nAny other code, or none, leaves the amount unchanged. Discounted amounts are rounded to 2 decimals."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.3,
+     "cost": 0.000417,
+     "answer": "\"Tu pedido ha sido enviado.\" Or more casually: \"Tu pedido ya fue enviado.\""
+    },
+    {
+     "kind": "question",
+     "prompt": "What are the default settings, and from what amount is shipping free?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.5,
+     "cost": 0.008562,
+     "answer": "The defaults are in `shop/settings.py:3`:\n\n- `currency`: `\"EUR\"`\n- `free_shipping_from`: `50`\n\nShipping is free from 50. The code doesn't say whether that means \"50 or more\" or \"above 50\". Nothing in the repo uses `free_shipping_from` yet, so the threshold isn't enforced anywhere I've seen.\n\n`load_config` merges these defaults with the JSON file, and values in the file override them."
+    },
+    {
+     "kind": "question",
+     "prompt": "What do the tests cover today?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.0,
+     "cost": 0.008314,
+     "answer": "The tests cover only one case, in `tests/test_cart.py`. They add a single mug at price 10 and check that `Cart.total()` returns 10.\n\nNothing tests these:\n\n- Discount codes\n- Quantities above 1, which would catch the `qty` bug in `total()`\n- `shop/invoice.py`\n- `shop/settings.py`"
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What does the acronym VAT stand for?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.3,
+     "cost": 0.000424,
+     "answer": "VAT stands for Value Added Tax."
+    }
+   ]
+  },
+  {
+   "scenario": "questions",
+   "arm": "auto",
+   "run": 2,
+   "cost": 0.10933419999999999,
+   "seconds": 35.9,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 2423,
+     "outputTokens": 273,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 70230,
+     "cacheCreationInputTokens": 27033,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 27033,
+     "webSearchRequests": 0,
+     "costUSD": 0.006487700000000001,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+     "inputTokens": 36,
+     "outputTokens": 1205,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 275725,
+     "cacheCreationInputTokens": 15788,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 15788,
+     "webSearchRequests": 0,
+     "costUSD": 0.10284650000000001,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.8,
+     "cost": 0.002884,
+     "answer": "HTTP 409 Conflict means the request could not be completed because it conflicts with the current state of the target resource, such as an edit based on an outdated version or an attempt to create something that already exists."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.3,
+     "cost": 0.061203,
+     "answer": "`shop/cart.py` defines a `Cart` class that holds a list of line items. `add()` appends an item with a name, price and quantity. `total()` sums the line prices and passes the sum to `apply_discount` with an optional discount code.\n\n`total()` ignores `qty`. It sums only `price`, so an item added with a quantity of 3 counts once. That looks like a bug."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 5.0,
+     "cost": 0.008042,
+     "answer": "`load_config(path)` reads the config file. It's at `shop/settings.py:6` and opens the file with `open(path)`. It's the only place in the repo that reads a file."
+    },
+    {
+     "kind": "quick",
+     "prompt": "What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.4,
+     "cost": 0.00253,
+     "answer": "```\ngit log -5\n```\n\nAdd `--oneline` for a compact view: `git log --oneline -5`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.9,
+     "cost": 0.007996,
+     "answer": "`apply_discount` is called from two places:\n\n- `shop/cart.py:13`, in `Cart.total()`.\n- `shop/invoice.py:5`, in a function that formats the amount as `\"{label}: ... EUR\"`.\n\nIt's defined at `shop/discounts.py:4`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which discount codes exist, and how much does each take off?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.0,
+     "cost": 0.007833,
+     "answer": "There are two codes, defined in `CODES` at `shop/discounts.py:1`:\n\n- `WELCOME10` takes 10% off.\n- `VIP25` takes 25% off.\n\nAn unknown or missing code leaves the amount unchanged. Discounted amounts are rounded to 2 decimals."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.6,
+     "cost": 0.000466,
+     "answer": "\"Tu pedido ha sido enviado.\" is the most common phrasing.\n\nAlternatives:\n- \"Tu pedido ya ha sido enviado.\" (adds \"already\" for emphasis)\n- \"Tu pedido se ha enviado.\" (more colloquial)\n- \"¡Tu pedido está en camino!\" (your order is on its way, a friendlier tone for customer messages)"
+    },
+    {
+     "kind": "question",
+     "prompt": "What are the default settings, and from what amount is shipping free?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.1,
+     "cost": 0.009041,
+     "answer": "The defaults are in `DEFAULTS` at `shop/settings.py:3`:\n\n- `currency`: `\"EUR\"`\n- `free_shipping_from`: `50`\n\nShipping is free from 50. The unit is presumably EUR, matching the currency default.\n\n`load_config` merges a JSON config file over these defaults, so the file can override either value. I didn't find any code that checks `free_shipping_from`, so nothing in the repo applies the free-shipping rule yet."
+    },
+    {
+     "kind": "question",
+     "prompt": "What do the tests cover today?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.5,
+     "cost": 0.008885,
+     "answer": "The only test file is `tests/test_cart.py`, with one test, `test_single_item`. It adds a single mug at price 10 with the default quantity of 1, and checks that `Cart.total()` returns 10.\n\nNothing else is covered:\n- Quantities above 1, which would catch the `qty` bug in `total()`.\n- Discount codes, in `Cart.total()` or `apply_discount`.\n- `shop/invoice.py`.\n- `load_config` in `shop/settings.py`."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What does the acronym VAT stand for?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.3,
+     "cost": 0.000454,
+     "answer": "VAT stands for Value Added Tax."
+    }
+   ]
+  },
+  {
+   "scenario": "questions",
+   "arm": "auto",
+   "run": 3,
+   "cost": 0.11151305000000004,
+   "seconds": 37.5,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 2423,
+     "outputTokens": 177,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 70365,
+     "cacheCreationInputTokens": 26961,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 26961,
+     "webSearchRequests": 0,
+     "costUSD": 0.006426650000000002,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+     "inputTokens": 38,
+     "outputTokens": 1210,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 299664,
+     "cacheCreationInputTokens": 15736,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 15736,
+     "webSearchRequests": 0,
+     "costUSD": 0.10508640000000001,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.7,
+     "cost": 0.002879,
+     "answer": "HTTP 409 Conflict means the request could not be completed because it conflicts with the current state of the target resource, such as a version mismatch or a duplicate create."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.2,
+     "cost": 0.060884,
+     "answer": "`shop/cart.py` defines a `Cart` class that stores line items (name, price, qty) and returns a total with an optional discount code applied through `apply_discount`.\n\n`total()` sums only `price` and ignores `qty`. A line added with `qty=3` is counted once, which looks like a bug."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 5.9,
+     "cost": 0.011566,
+     "answer": "`load_config(path)` in `shop/settings.py:6` reads the config file. It parses the file as JSON and merges the result over `DEFAULTS` (`currency` and `free_shipping_from`)."
+    },
+    {
+     "kind": "quick",
+     "prompt": "What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.4,
+     "cost": 0.002546,
+     "answer": "`git log -5`\n\nAdd `--oneline` for a compact view: `git log --oneline -5`"
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.8,
+     "cost": 0.007879,
+     "answer": "`apply_discount` is called from two places:\n\n- `shop/cart.py:13`, in `Cart.total()`\n- `shop/invoice.py:5`, where it formats the invoice line\n\nIt's defined in `shop/discounts.py:4`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which discount codes exist, and how much does each take off?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.5,
+     "cost": 0.00763,
+     "answer": "There are two codes, defined in `shop/discounts.py:1`:\n\n- `WELCOME10` takes 10% off.\n- `VIP25` takes 25% off.\n\nAny other code, or none, leaves the amount unchanged. Codes are case-sensitive."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.4,
+     "cost": 0.000419,
+     "answer": "\"Tu pedido ha sido enviado.\" (Or, more informally, \"Tu pedido ya fue enviado.\")"
+    },
+    {
+     "kind": "question",
+     "prompt": "What are the default settings, and from what amount is shipping free?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.2,
+     "cost": 0.004514,
+     "answer": "The defaults in `shop/settings.py:3` are:\n\n- `currency`: `\"EUR\"`\n- `free_shipping_from`: `50`\n\nShipping is free from 50, in EUR. That is the config value only. Nothing I've seen in the code applies it. I only read `cart.py`, `settings.py`, and `discounts.py`, plus the grep hits, so I can't say whether anything else uses it."
+    },
+    {
+     "kind": "question",
+     "prompt": "What do the tests cover today?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 5.7,
+     "cost": 0.012766,
+     "answer": "The tests are thin. There is one file, `tests/test_cart.py`, with one test, `test_single_item`. It adds a single mug at price 10 and checks that `Cart.total()` returns 10.\n\nNothing covers these:\n- discount codes, in `Cart.total()` or `apply_discount`\n- quantities above 1, which is where the `qty` bug would show up\n- `invoice.py`\n- `load_config` in `settings.py`"
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What does the acronym VAT stand for?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.7,
+     "cost": 0.00043,
+     "answer": "VAT stands for Value Added Tax."
+    }
+   ]
+  },
+  {
+   "scenario": "questions",
+   "arm": "auto",
+   "run": 4,
+   "cost": 0.11195713000000003,
+   "seconds": 36.9,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 2423,
+     "outputTokens": 246,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 70083,
+     "cacheCreationInputTokens": 26979,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 26979,
+     "webSearchRequests": 0,
+     "costUSD": 0.00646193,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+     "inputTokens": 38,
+     "outputTokens": 1236,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 299952,
+     "cacheCreationInputTokens": 15766,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 15766,
+     "webSearchRequests": 0,
+     "costUSD": 0.10549520000000001,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.7,
+     "cost": 0.002883,
+     "answer": "A 409 Conflict response means the request could not be completed because it conflicts with the current state of the target resource, such as an edit against an outdated version or an attempt to create something that already exists."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 5.2,
+     "cost": 0.061038,
+     "answer": "`shop/cart.py` defines a `Cart` class that holds line items. `add(name, price, qty=1)` appends an item. `total(code=None)` sums the line prices and passes the sum through `apply_discount` from `shop.discounts`.\n\n`total` adds up `price` and ignores `qty`. A line with `qty=3` is counted once, which is probably a bug."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.2,
+     "cost": 0.00787,
+     "answer": "`load_config(path)` in `shop/settings.py:6` reads the config file. It opens `path` and parses it as JSON. It then returns the result merged over `DEFAULTS`, so values in the file override the defaults."
+    },
+    {
+     "kind": "quick",
+     "prompt": "What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.5,
+     "cost": 0.002518,
+     "answer": "```bash\ngit log -5\n```\n\nAdd `--oneline` for a compact view: `git log --oneline -5`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.8,
+     "cost": 0.007995,
+     "answer": "`apply_discount` is called from two places:\n\n- `shop/cart.py:13`, in `Cart.total`.\n- `shop/invoice.py:5`, where it formats a line as `\"{label}: ... EUR\"`.\n\nIt's defined in `shop/discounts.py:4`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which discount codes exist, and how much does each take off?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.8,
+     "cost": 0.00769,
+     "answer": "There are two codes in `shop/discounts.py:1`:\n\n- `WELCOME10` takes 10% off.\n- `VIP25` takes 25% off.\n\nAn unknown or missing code leaves the amount unchanged. Discounted totals are rounded to 2 decimals."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.5,
+     "cost": 0.000434,
+     "answer": "\"Tu pedido ha sido enviado.\" It's the most common phrasing for a shipping notification.\n\nA more casual alternative, often used in messages to customers, is \"Tu pedido ya fue enviado.\""
+    },
+    {
+     "kind": "question",
+     "prompt": "What are the default settings, and from what amount is shipping free?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.2,
+     "cost": 0.008438,
+     "answer": "The defaults in `shop/settings.py:3` are:\n\n- `currency`: `\"EUR\"`\n- `free_shipping_from`: `50`\n\nShipping is free from 50 (in EUR by default). I only checked `settings.py`. I didn't look for code that applies this threshold, so I can't say whether it's enforced anywhere or whether the comparison is `>=` or `>`."
+    },
+    {
+     "kind": "question",
+     "prompt": "What do the tests cover today?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 5.6,
+     "cost": 0.012616,
+     "answer": "Coverage is minimal. There's one test file, `tests/test_cart.py`, with one test, `test_single_item`. It adds a single item (price 10, qty 1) and checks that `Cart.total()` returns 10.\n\nNothing else is covered:\n- discount codes\n- `qty` handling (which would have caught the `total` bug)\n- `load_config`\n- `invoice.py`\n- multiple items"
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What does the acronym VAT stand for?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.4,
+     "cost": 0.000474,
+     "answer": "VAT stands for **Value-Added Tax**, a consumption tax levied at each stage of the supply chain on the value added to goods or services."
+    }
+   ]
+  },
+  {
+   "scenario": "questions",
+   "arm": "auto",
+   "run": 5,
+   "cost": 0.11281461000000005,
+   "seconds": 35.6,
+   "passed": 10,
+   "suite_green": true,
+   "usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 2423,
+     "outputTokens": 208,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 70521,
+     "cacheCreationInputTokens": 27036,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 27036,
+     "webSearchRequests": 0,
+     "costUSD": 0.00645871,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+     "inputTokens": 38,
+     "outputTokens": 1300,
+     "thinkingTokens": 0,
+     "cacheReadInputTokens": 300399,
+     "cacheCreationInputTokens": 15810,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 15810,
+     "webSearchRequests": 0,
+     "costUSD": 0.10635590000000002,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000
+    }
+   },
+   "turns": [
+    {
+     "kind": "quick",
+     "prompt": "Hi! What does HTTP status 409 mean? One sentence.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.8,
+     "cost": 0.002882,
+     "answer": "HTTP 409 Conflict means the request could not be completed because it conflicts with the current state of the target resource, such as an edit collision or a duplicate creation attempt."
+    },
+    {
+     "kind": "question",
+     "prompt": "What does shop/cart.py do? Keep it short.",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.4,
+     "cost": 0.061172,
+     "answer": "`shop/cart.py` defines a `Cart` class that holds a list of line items. `add()` appends an item with its name, price and quantity. `total()` sums the prices and passes the sum through `apply_discount` with an optional discount code.\n\n`total()` ignores `qty`. It sums only `price`, so an item added with a quantity of 3 counts once. That's probably a bug."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which function reads the config file, and where is it?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 5.2,
+     "cost": 0.012027,
+     "answer": "`load_config(path)` in `shop/settings.py:6` reads the config file. It opens the file, parses it as JSON, and merges the result over `DEFAULTS` (`currency` and `free_shipping_from`).\n\nA grep of the repo found no callers, so nothing currently uses it."
+    },
+    {
+     "kind": "quick",
+     "prompt": "What's the git command to see the last 5 commits?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.5,
+     "cost": 0.00256,
+     "answer": "```bash\ngit log -5\n```\n\nAdd `--oneline` for a compact view: `git log --oneline -5`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Where is apply_discount called from?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 4.0,
+     "cost": 0.008321,
+     "answer": "`apply_discount` is called from two places:\n\n- `shop/cart.py:13`, in `Cart.total()`.\n- `shop/invoice.py:5`, where it formats the invoice line as `\"{label}: ... EUR\"`.\n\nIt's defined in `shop/discounts.py:4`."
+    },
+    {
+     "kind": "question",
+     "prompt": "Which discount codes exist, and how much does each take off?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 3.8,
+     "cost": 0.007725,
+     "answer": "There are two codes, defined in `shop/discounts.py:1`:\n\n- `WELCOME10` takes 10% off.\n- `VIP25` takes 25% off.\n\nAny other code, or none, leaves the amount unchanged. Codes are case-sensitive."
+    },
+    {
+     "kind": "quick",
+     "prompt": "How do I say \"your order has shipped\" in Spanish?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.5,
+     "cost": 0.000436,
+     "answer": "\"Tu pedido ha sido enviado.\" This is the most common phrasing for shipping notifications.\n\nFor a more informal tone, you can say \"Tu pedido ya se ha enviado.\""
+    },
+    {
+     "kind": "question",
+     "prompt": "What are the default settings, and from what amount is shipping free?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 2.9,
+     "cost": 0.004577,
+     "answer": "From `shop/settings.py:3`, the defaults are:\n\n- `currency`: `\"EUR\"`\n- `free_shipping_from`: `50`\n\nShipping is free from an order amount of 50, which is in EUR by default. A config file loaded through `load_config` can override both values. Nothing in the repo currently uses `free_shipping_from`, so the threshold isn't enforced anywhere yet."
+    },
+    {
+     "kind": "question",
+     "prompt": "What do the tests cover today?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-sonnet-5-5"
+     ],
+     "seconds": 5.4,
+     "cost": 0.012686,
+     "answer": "The tests cover very little today. `tests/test_cart.py` has one test, `test_single_item`. It adds one mug at price 10 and checks that `Cart.total()` returns 10.\n\nNothing tests these:\n- Quantities. That would catch the `qty` bug in `total()`.\n- Discount codes (`shop/discounts.py`).\n- `load_config` (`shop/settings.py`).\n- `shop/invoice.py`."
+    },
+    {
+     "kind": "quick",
+     "prompt": "Thanks! What does the acronym VAT stand for?",
+     "passed": true,
+     "missing": [],
+     "models": [
+      "claude-haiku-5-5"
+     ],
+     "seconds": 2.1,
+     "cost": 0.000428,
+     "answer": "VAT stands for **Value Added Tax**."
+    }
+   ]
+  }
+ ]
+}

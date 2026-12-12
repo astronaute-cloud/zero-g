@@ -72,6 +72,25 @@ a `.md` table.
 - Refusals are excluded from the table and counted below it. No model
   fallback is used, so every answer comes from the model you chose.
 
+## auto-model
+
+```bash
+python3 bench/auto_model.py --runs 5
+python3 bench/make_auto_card.py
+```
+
+Needs Claude Code, logged in, on macOS, Linux or WSL. It plays two 10-message
+conversations, `mixed` (questions and code changes) and `questions`, each with
+every message on Opus and then with `/auto-model on`. It leaves auto-model off
+when it ends.
+
+- **Cost** is Claude Code's own estimate at API list prices, cache reads and
+  writes and the sorting requests included. A subscription is not billed this way.
+- **Checks**: code changes must pass tests the model never sees; answers must
+  contain the facts they need, checked with regexes.
+- **Limits**: short conversations, one tiny Python project, five runs. The
+  prompts are clear-cut; real ones are harder to sort.
+
 ## Add a question
 
 Append to `prompts.json`:

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" role="img" aria-labelledby="t d">
+<title id="t">auto-model benchmark</title>
+<desc id="d">Median cost of one conversation. Questions only: Opus only $0.233, auto-model $0.112 (−52%); Questions and code: Opus only $0.320, auto-model $0.349 (+9%).</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}</style>
+<rect width="760" height="372" rx="12" fill="#0d1117"/>
+<rect x="0.5" y="0.5" width="759" height="371" rx="12" fill="none" stroke="#30363d"/>
+<text x="32" y="44" fill="#8b949e" font-size="14" font-weight="600" letter-spacing="1">AUTO-MODEL · COST OF ONE CONVERSATION</text>
+<text x="32" y="86" fill="#e6edf3" font-size="18" font-weight="700">Questions only</text>
+<text x="32" y="106" fill="#8b949e" font-size="13">10 messages, no code change</text>
+<text x="728" y="98" fill="#e6edf3" font-size="36" font-weight="700" text-anchor="end">−52%</text>
+<text x="154" y="136" fill="#e6edf3" font-size="14" text-anchor="end">Opus only</text>
+<rect x="170" y="120" width="400" height="22" rx="4" fill="#161b22"/>
+<rect x="170" y="120" width="266.6" height="22" rx="4" fill="#6e7681"/>
+<text x="582" y="136" fill="#c9d1d9" font-size="14" class="m">$0.233</text>
+<text x="154" y="166" fill="#e6edf3" font-size="14" text-anchor="end">auto-model</text>
+<rect x="170" y="150" width="400" height="22" rx="4" fill="#161b22"/>
+<rect x="170" y="150" width="127.7" height="22" rx="4" fill="#58a6ff"/>
+<text x="582" y="166" fill="#c9d1d9" font-size="14" class="m">$0.112</text>
+<text x="32" y="214" fill="#e6edf3" font-size="18" font-weight="700">Questions and code</text>
+<text x="32" y="234" fill="#8b949e" font-size="13">10 messages, 3 of them code changes</text>
+<text x="728" y="226" fill="#e6edf3" font-size="36" font-weight="700" text-anchor="end">+9%</text>
+<text x="154" y="264" fill="#e6edf3" font-size="14" text-anchor="end">Opus only</text>
+<rect x="170" y="248" width="400" height="22" rx="4" fill="#161b22"/>
+<rect x="170" y="248" width="366.1" height="22" rx="4" fill="#6e7681"/>
+<text x="582" y="264" fill="#c9d1d9" font-size="14" class="m">$0.320</text>
+<text x="154" y="294" fill="#e6edf3" font-size="14" text-anchor="end">auto-model</text>
+<rect x="170" y="278" width="400" height="22" rx="4" fill="#161b22"/>
+<rect x="170" y="278" width="400.0" height="22" rx="4" fill="#58a6ff"/>
+<text x="582" y="294" fill="#c9d1d9" font-size="14" class="m">$0.349</text>
+<text x="32" y="350" fill="#8b949e" font-size="12">Median of 5 conversations each · 200/200 answers passed their check · API list prices · 2026-12-12 · method in bench/</text>
+</svg>

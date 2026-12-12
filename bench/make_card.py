@@ -112,7 +112,7 @@ def main() -> int:
     if len(sys.argv) > 1:
         src = Path(sys.argv[1])
     else:
-        files = sorted((ROOT / "bench" / "results").glob("*.json"))
+        files = sorted(f for f in (ROOT / "bench" / "results").glob("*.json") if "auto-model" not in f.name)
         if not files:
             print("No result in bench/results/. Run bench/run.py first.", file=sys.stderr)
             return 2

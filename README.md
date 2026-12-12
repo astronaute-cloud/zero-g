@@ -4,7 +4,7 @@
 
 <p>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-58a6ff?style=flat-square"></a>
-  <img alt="version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-58a6ff?style=flat-square">
+  <img alt="version 1.2.0" src="https://img.shields.io/badge/version-1.2.0-58a6ff?style=flat-square">
   <a href="#-install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=flat-square"></a>
   <a href="integrations/"><img alt="Cursor, Codex, Gemini, Copilot, Windsurf" src="https://img.shields.io/badge/also-Cursor%20%C2%B7%20Codex%20%C2%B7%20Gemini%20%C2%B7%20Copilot-30363d?style=flat-square"></a>
 </p>
@@ -109,6 +109,25 @@ Each answer is checked for the facts it must contain (`git revert`,
 - **Standard level** is about as short as a plain "Be concise." (−31% vs −30%).
   What it adds is the shape: next move first, numbered steps, nothing dropped.
 
+### Does auto-model save money?
+
+<p align="center">
+  <img src="assets/auto-model.svg" alt="auto-model benchmark: cost per conversation -52% with questions only, +9% when questions and code are mixed" width="760">
+</p>
+
+Yes when you mostly ask, no when you mix in code. Same conversations, with
+every message on Opus or with [`/auto-model on`](#-auto-model-ask-it-picks-the-model):
+
+| 10-message conversation | Opus only | auto-model | Cost | Time | Checks passed |
+|---|---:|---:|---:|---:|---:|
+| Questions only | $0.233 | $0.112 | **−52%** | 26 s → 36 s | 50/50 both |
+| Questions and code | $0.320 | $0.349 | **+9%** | 42 s → 50 s | 50/50 both |
+
+Each model keeps its own cache, so the first time one joins the conversation it
+reads everything again. With code in the mix, Sonnet and Opus both pay that
+entry price. These are short conversations on a tiny project: the entry price
+weighs more here than in a long one.
+
 Raw answers and the method are in [bench/](bench/). Run it on your own model
 and tasks.
 
@@ -156,6 +175,8 @@ Then type `/zero-g`. That's it.
 | `/zero-g mission <idea or file>` | Requirements to production, 3 gates |
 | `/zero-g review` | Review + security check of your current changes, ranked |
 | `/zero-g fix <bug>` | Reproduce, find the cause, fix, prove it with a test |
+| `/auto-model on` | Your session changes model by itself, prompt by prompt |
+| `/zero-g crew auto` | Each task on the right model (`auto`, `eco`, `max`, `off`) |
 | `/zero-g park <idea>` | Save a side idea, stay on task |
 | `/zero-g parked` · `done #2` · `drop #2` | See, close or drop parked ideas |
 | `/zero-g debrief` | Log where you stopped and your next move |
@@ -207,6 +228,53 @@ teammate knows what was promised, what was checked, and how to roll back.
 > Nothing is pushed, merged or deployed without your explicit yes, one step
 > at a time. No force push, ever. Review and security are skipped only if you
 > say so, and the skip is written into the PR.
+
+## ✦ Auto-model: ask, it picks the model
+
+Type `/auto-model on` once. Then just ask. Each prompt is sorted by a small
+model, and your session answers on the one that fits:
+
+| You type | It runs on |
+|---|---|
+| "Thanks! What's the capital of Japan?" | **Haiku** |
+| "Explain what `calc.py` does" | **Sonnet** |
+| "Fix the bug in `add` and write a test" | **Opus** |
+
+- **It stays on until you say off**, in every session. `/auto-model off` puts
+  you back on your `/model` choice.
+- **Your own mapping:** `/auto-model question=opus quick=sonnet`.
+- **If a question turns into editing,** the rest of the turn moves to the code
+  model.
+- **In a long conversation it steps aside.** Past 100,000 tokens your own model
+  answers: a new model would have to read everything again without the cache.
+
+Claude Code plugin only, tested on version 2.1.345. Sorting adds one small
+Haiku request per prompt, with the start of your message and of the one
+before. Answers take a little longer, and it costs less only when you mostly
+ask questions: [see the benchmark](#does-auto-model-save-money).
+
+## ✦ Crew: the right model for each task
+
+Searching a repo does not need your strongest model. A payment change does.
+`/zero-g crew auto` sends each piece of work to a subagent that fits:
+
+| Role | Does | Model |
+|---|---|---|
+| 🛰️ **scout** | Searches, reads logs, runs tests | Haiku |
+| 🔧 **builder** | Builds one planned task with its tests | Sonnet, or Opus if risky |
+| 🔭 **inspector** | Reviews the diff, security pass | Opus |
+
+- **Risk decides, not size.** Auth, payments, personal data and migrations
+  always get the top model, even in `eco`.
+- **It escalates.** Two failures on one model: the next one up takes over,
+  with the error and what was already ruled out.
+- **Small work stays put.** A subagent starts cold, so quick edits and
+  questions stay in your session.
+
+Off by default. In a mission, the plan shows the crew before you say go. The
+crew never changes your session's own model; `/auto-model` does that. The three agents come
+with the Claude Code plugin; for a manual install, also copy `agents/` to
+`~/.claude/agents/`.
 
 ## ✦ Orbit: never lose the thread
 

@@ -114,8 +114,13 @@ total estimate, then:
 GO / NO-GO · plan · <name>
 <n> tasks + review, security, verify, launch · ~<estimate> · covers checks <n>/<n>
 Risky steps: <migrations, data changes, new dependencies, or "none">
+Crew <profile>: <n> tasks <model> · <n> tasks <model> (<risk>) · review + security <model>
 Reply "go" to build ("build it" works too), or say what to change.
 ```
+
+The crew line follows `crew.md` (`auto` unless the user chose a profile).
+Leave it out when the harness has no subagents or the user turned the crew
+off; everything then runs in the session. "go, no crew" does the same.
 
 ## 4. Build
 
@@ -123,6 +128,8 @@ Reply "go" to build ("build it" works too), or say what to change.
   `task 4/11 · <task> · <n> tests · checks 6/20`.
 - After each: tick it in the plan file (`- [x]`), note files changed and tests
   added. Run that task's tests before moving on.
+- With a crew: one builder per task, then check its diff and tests yourself
+  before ticking and committing. Escalation rules are in `crew.md`.
 - Commit after each task if the repo uses git and the user has not said
   otherwise: one commit per task, message `<type>: <task outcome>`. Never push
   during Build.

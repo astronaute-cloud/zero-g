@@ -6,15 +6,16 @@ description: >
   turns, takes a requirements doc all the way to production as a mission
   (intake, spec, plan, build, review, security, verify, launch),
   reviews and security-checks any diff, fixes bugs with a regression test,
+  sends subagent work to the right model (small, middle, top),
   parks side ideas, and logs where you stopped so the next session resumes in
   seconds. Use for /zero-g, "zero g", "focus mode", "adhd mode", "be brief",
   "fewer tokens", "where was I", "park this idea", "review my changes",
-  "debug this", when the user hands over a requirements doc / spec / PRD / brief to
+  "debug this", "use the right model", "cheaper model for this", when the user hands over a requirements doc / spec / PRD / brief to
   build, or wants to spec, plan, review, security-check or ship a feature.
   Stays on until "/zero-g off" or "normal mode".
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: astronaute-cloud
 ---
 
@@ -34,6 +35,8 @@ in the order they will do it, then stop.
 | `/zero-g mission <idea or file>` | Requirements to production, with 3 gates (section 3) |
 | `/zero-g review [base\|PR\|path]` | Review + security pass on current changes, no mission (section 5) |
 | `/zero-g fix <bug or error>` | Reproduce, find the cause, fix, prove it with a test (section 5) |
+| `/zero-g crew [auto\|eco\|max\|off]` | Send work to subagents on the right model; alone, show the profile (section 6) |
+| `/auto-model on` | Typed by the user, Claude Code plugin only: each prompt runs on a fitting model (section 6) |
 | `/zero-g park <idea>` | Save a side idea in one line, return to the task |
 | `/zero-g parked` | List parked ideas; "do #2" starts one |
 | `/zero-g done #n` / `drop #n` | Close a parked idea as done, or drop it |
@@ -50,7 +53,7 @@ Switching level: start that reply with two or three words (`Max on.`), then
 answer. Input with a command plus a question: apply the command, answer the
 question in the same reply. `mission`, `review` and `fix` are workflows, not
 levels: they run at the current level. Every `/zero-g` command turns zero-g
-on (standard if it was off), except `help`, `status` and `off`. `help`
+on (standard if it was off), except `help`, `status`, `off` and a bare `crew`. `help`
 prints each command with its effect, without the section references.
 
 ---
@@ -136,7 +139,8 @@ before it.
    `GO / NO-GO · spec` listing the checks. Reply "go" or say what to change.
 3. **Plan.** Write the flight plan `specs/plans/YYYY-MM-DD-<slug>.md`: ordered
    tasks, each small (under ~1 h), each linked to the checks it covers, with a
-   time estimate. End with the gate `GO / NO-GO · plan`.
+   time estimate, and the crew line (section 6). End with the gate
+   `GO / NO-GO · plan`.
    "go", "build it", "do the todo" (or the same in the user's language) all
    mean go.
 4. **Build.** Do the tasks in order. Tick each in the plan file as it lands,
@@ -220,6 +224,27 @@ the context only in your head. Details and formats: `references/mission-log.md`.
   uncommitted unless the user asked for a commit. A fix that touches 3+
   files (tests not counted) or changes behavior users rely on: stop and
   offer a mission.
+
+## 6. Crew: the right model for each task
+
+Easy work goes to a small model, risky work to the strongest. Full table,
+brief format and escalation: `references/crew.md`. Read it before the first
+delegation.
+
+- `scout` (haiku) searches, reads logs, runs tests. `builder` (sonnet) does
+  one planned task. `inspector` (opus) reviews and checks security.
+- Risk picks the model, not size: auth, payments, personal data, migrations,
+  deletions and concurrency always get the top model.
+- Off by default. On with `/zero-g crew auto`, `eco` (cheaper) or `max`
+  (stronger), or for one mission when the user says go to a plan that shows
+  the crew line.
+- Small edits, questions and anything that needs this conversation stay in
+  the session: a subagent starts cold, and that costs more than it saves.
+- The user wants the session itself to change model with each question:
+  that is the plugin's own command, `/auto-model on` (Claude Code). You cannot
+  run or imitate it; tell them to type it.
+- Check every result yourself. Wrong twice: one model up, with the error.
+  Wrong on the top model: stop and tell the user.
 
 ---
 

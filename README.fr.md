@@ -4,7 +4,7 @@
 
 <p>
   <a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/license-MIT-58a6ff?style=flat-square"></a>
-  <img alt="version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-58a6ff?style=flat-square">
+  <img alt="version 1.2.0" src="https://img.shields.io/badge/version-1.2.0-58a6ff?style=flat-square">
   <a href="#-installation"><img alt="Plugin Claude Code" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=flat-square"></a>
   <a href="integrations/"><img alt="Cursor, Codex, Gemini, Copilot, Windsurf" src="https://img.shields.io/badge/also-Cursor%20%C2%B7%20Codex%20%C2%B7%20Gemini%20%C2%B7%20Copilot-30363d?style=flat-square"></a>
 </p>
@@ -110,6 +110,25 @@ Chaque réponse est vérifiée pour les infos qu'elle doit contenir (`git revert
 - **Le niveau standard** est à peu près aussi court qu'un simple « Be concise. » (−31 % contre −30 %).
   Ce qu'il apporte, c'est la forme : la prochaine action d'abord, des étapes numérotées, rien d'oublié.
 
+### Est-ce qu'auto-model fait économiser ?
+
+<p align="center">
+  <img src="assets/auto-model.svg" alt="Benchmark auto-model : coût par conversation -52 % avec seulement des questions, +9 % quand on mélange questions et code" width="760">
+</p>
+
+Oui si tu poses surtout des questions, non si tu mélanges avec du code. Les
+mêmes conversations, avec tous les messages sur Opus ou avec `/auto-model on` :
+
+| Conversation de 10 messages | Tout sur Opus | auto-model | Coût | Temps | Vérifications réussies |
+|---|---:|---:|---:|---:|---:|
+| Questions seulement | 0,233 $ | 0,112 $ | **−52 %** | 26 s → 36 s | 50/50 des deux côtés |
+| Questions et code | 0,320 $ | 0,349 $ | **+9 %** | 42 s → 50 s | 50/50 des deux côtés |
+
+Chaque modèle a son propre cache : la première fois qu'il entre dans la
+conversation, il doit tout relire. Avec du code, Sonnet et Opus paient tous les
+deux ce prix d'entrée. Ce sont des conversations courtes sur un tout petit
+projet : ce prix d'entrée y pèse plus que dans une longue.
+
 Les réponses brutes et la méthode sont dans [bench/](bench/). Lance-le sur ton
 propre modèle et tes propres tâches.
 
@@ -157,6 +176,8 @@ Puis tape `/zero-g`. C'est tout.
 | `/zero-g mission <idée ou fichier>` | Du cahier des charges à la production, 3 validations |
 | `/zero-g review` | Relecture et contrôle sécurité de tes changements en cours, classés |
 | `/zero-g fix <bug>` | Reproduit, trouve la cause, corrige, le prouve avec un test |
+| `/auto-model on` | Ta session change de modèle toute seule, question par question |
+| `/zero-g crew auto` | Chaque tâche sur le bon modèle (`auto`, `eco`, `max`, `off`) |
 | `/zero-g park <idée>` | Met une idée de côté, tu restes sur ta tâche |
 | `/zero-g parked` · `done #2` · `drop #2` | Voir, terminer ou abandonner les idées mises de côté |
 | `/zero-g debrief` | Note où tu t'es arrêté et ta prochaine action |
@@ -209,6 +230,56 @@ comment revenir en arrière.
 > Rien n'est poussé, fusionné ou déployé sans ton oui explicite, une étape à
 > la fois. Jamais de force push. La relecture et la sécurité ne sont sautées
 > que si tu le demandes, et c'est écrit dans la PR.
+
+## ✦ Auto-model : tu demandes, il choisit le modèle
+
+Tape `/auto-model on` une seule fois. Ensuite, pose tes questions normalement.
+Un petit modèle trie chaque message, et ta session répond avec celui qui
+convient :
+
+| Tu écris | Il répond avec |
+|---|---|
+| « Merci ! C'est quoi la capitale du Japon ? » | **Haiku** |
+| « Explique-moi ce que fait `calc.py` » | **Sonnet** |
+| « Corrige le bug dans `add` et ajoute un test » | **Opus** |
+
+- **Il reste activé** dans toutes tes sessions. `/auto-model off` te remet sur
+  ton choix `/model`.
+- **Tes propres choix :** `/auto-model question=opus quick=sonnet`.
+- **Si une question devient une modification de code,** la suite de la réponse
+  passe au modèle de code.
+- **Dans une longue conversation, il s'efface.** Au-delà de 100 000 tokens, ton
+  modèle habituel répond : un nouveau modèle devrait tout relire sans le cache.
+
+Plugin Claude Code seulement, testé avec la version 2.1.345. Le tri ajoute une
+petite requête Haiku par message, avec le début de ton message et du précédent.
+Les réponses
+prennent un peu plus de temps, et c'est moins cher seulement si tu poses surtout
+des questions : voir le [benchmark](#-benchmark).
+
+## ✦ Équipage : le bon modèle pour chaque tâche
+
+Chercher dans un dépôt ne demande pas ton modèle le plus fort. Modifier un
+paiement, si. `/zero-g crew auto` confie chaque travail à l'agent adapté :
+
+| Rôle | Ce qu'il fait | Modèle |
+|---|---|---|
+| 🛰️ **scout** | Cherche, lit les logs, lance les tests | Haiku |
+| 🔧 **builder** | Code une tâche prévue, avec ses tests | Sonnet, ou Opus si c'est risqué |
+| 🔭 **inspector** | Relit le diff, contrôle la sécurité | Opus |
+
+- **Le risque décide, pas la taille.** Connexion, paiements, données
+  personnelles et migrations ont toujours le meilleur modèle, même en `eco`.
+- **Il monte d'un cran.** Deux échecs sur un modèle : le suivant prend le
+  relais, avec l'erreur et les pistes déjà écartées.
+- **Le petit travail reste sur place.** Un agent démarre sans contexte, donc
+  les petites modifications et les questions restent dans ta session.
+
+Désactivé par défaut. Dans une mission, le plan montre l'équipage avant ton
+go. L'équipage ne change jamais le modèle de ta session ; c'est
+`/auto-model` qui le fait. Les trois agents viennent
+avec le plugin Claude Code ; en installation manuelle, copie aussi `agents/`
+dans `~/.claude/agents/`.
 
 ## ✦ Orbite : ne jamais perdre le fil
 
