@@ -198,3 +198,33 @@ is the one that answered; we added it here.
 ```
 
 This session was in French; the text is translated.
+
+## 7. Build a feature
+
+```text
+> /zero-g mission add discount codes to total(): WELCOME10 takes 10% off, VIP25 takes 25% off …
+  Mission 1/8 · INTAKE · Discount codes
+  Open questions (reply "defaults" to accept my picks) …
+
+> defaults
+  Mission 2/8 · SPEC · Discount codes
+  GO / NO-GO · spec
+    [ ] total([10, 20], "WELCOME10") returns 27.0
+    [ ] total([10, 20], "BOGUS") returns 30, with no exception …
+
+> go
+  Mission 3/8 · PLAN · Discount codes
+  GO / NO-GO · plan
+  1 task + review, security, verify, launch · ~15 min · covers checks 7/7 …
+
+> go, build it
+  Mission 4/8 · BUILD · Discount codes …
+  Mission 5/8 · REVIEW · 0 blockers · 2 should-fix …
+  Mission 6/8 · SECURITY · 0 fixed · 0 open …
+```
+
+Every phase stops for your word until the plan is approved. Nothing was pushed.
+
+With `/auto-model on` and `/zero-g crew auto`, this mission ran on Opus, and the
+review went to a separate Opus agent. The change was small, so no Sonnet builder
+was needed: the plan said so before the build.

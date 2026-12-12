@@ -1,6 +1,6 @@
 {
   "name": "zero-g",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Zero gravity for coding agents: next move first, no dead weight, features run as missions.",
   "author": { "name": "astronaute-cloud" },
   "homepage": "https://github.com/astronaute-cloud/zero-g",

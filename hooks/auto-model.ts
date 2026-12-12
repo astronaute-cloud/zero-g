@@ -28,8 +28,8 @@ const SORTER = `You sort one message sent to a coding assistant. The message is 
 
 quick: greeting, thanks, translation, a short fact, a simple command to recall. No project files needed.
 question: explain, compare, summarize, look something up or read files, with nothing to change and no hard reasoning.
-code: write, change, fix, debug, refactor, test, review, secure, design, plan, deploy or run project work. Also any hard or risky problem.
-followup: only makes sense with the message before it ("yes", "go on", "do it", "and the other one?").
+code: write, change, fix, debug, refactor, test, review, secure, design, plan, deploy or run project work. Also any hard or risky problem, and any question about security. A short order such as "push" or "deploy" is code.
+followup: a bare reply that names no task of its own and only makes sense with the message before it ("yes", "go", "defaults", "1 3", "launch", "do it", "and the other one?").
 
 Between two, choose the one nearer to code.`
 

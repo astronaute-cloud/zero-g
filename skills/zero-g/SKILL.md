@@ -15,7 +15,7 @@ description: >
   Stays on until "/zero-g off" or "normal mode".
 license: MIT
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   author: astronaute-cloud
 ---
 

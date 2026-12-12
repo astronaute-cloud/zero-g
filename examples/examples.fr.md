@@ -4,7 +4,7 @@
 
 Chaque bloc montre ce que tu tapes (`>`) et ce que tu reçois. Ce sont de vraies
 réponses de Claude Opus 5.5 dans Claude Code, sur un petit projet de boutique en
-Python. Les exemples 1 à 5 sont traduits de l'anglais. `…` marque une coupe.
+Python. Les exemples 1 à 5 et 7 sont traduits de l'anglais. `…` marque une coupe.
 
 ## 1. Lancer
 
@@ -199,3 +199,33 @@ normalement. Le modèle entre crochets est celui qui a répondu ; on l'a ajouté
 > /auto-model off
   auto-model off · every prompt uses your /model choice
 ```
+
+## 7. Créer une fonctionnalité
+
+```text
+> /zero-g mission ajoute des codes promo à total() : WELCOME10 enlève 10 %, VIP25 enlève 25 % …
+  Mission 1/8 · INTAKE · Codes promo
+  Questions ouvertes (réponds "defaults" pour accepter mes choix) …
+
+> defaults
+  Mission 2/8 · SPEC · Codes promo
+  GO / NO-GO · spec
+    [ ] total([10, 20], "WELCOME10") renvoie 27.0
+    [ ] total([10, 20], "BOGUS") renvoie 30, sans erreur …
+
+> go
+  Mission 3/8 · PLAN · Codes promo
+  GO / NO-GO · plan
+  1 tâche + relecture, sécurité, vérification, lancement · ~15 min · couvre 7/7 critères …
+
+> go, fais-le
+  Mission 4/8 · BUILD · Codes promo …
+  Mission 5/8 · REVIEW · 0 bloquant · 2 à corriger …
+  Mission 6/8 · SECURITY · 0 corrigé · 0 ouvert …
+```
+
+Chaque étape attend ton accord jusqu'à la validation du plan. Rien n'a été poussé.
+
+Avec `/auto-model on` et `/zero-g crew auto`, cette mission a tourné sur Opus, et
+la relecture est partie sur un autre agent Opus. Le changement était petit, donc
+pas besoin d'un agent Sonnet pour coder : le plan le disait avant de commencer.
